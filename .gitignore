@@ -1,0 +1,11 @@
+# Compilation Rust
+target/
+
+# Sauvegardes du jeu (et leurs versions décodées)
+*.dat
+*.dat.*
+user*.json
+
+# Image de la carte du jeu (propriété de Team Cherry)
+map_*.png
+map_*.jpg
