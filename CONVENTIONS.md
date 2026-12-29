@@ -5,9 +5,16 @@
 | Branche | Rôle |
 |---|---|
 | `main` | version stable |
-| `dev` | travail en cours |
+| `dev` | intégration des parties testées |
+| `type/nom-court` | une partie en cours de développement |
 
-On travaille sur `dev`, puis on ouvre une pull request vers `main` quand l'étape fonctionne.
+- Quand le travail se découpe en plusieurs parties, chaque partie a sa branche, créée depuis `dev`.
+- Un petit changement isolé peut être fait directement sur `dev`.
+- Nom : le type du commit, puis la partie, en minuscules avec des tirets (`feat/locate-save`, `fix/decode`).
+- Une branche ne contient qu'une partie, pour repérer facilement d'où vient un bug.
+- Avant de fusionner dans `dev` : le code compile, la partie est testée, `cargo fmt` et `cargo clippy` passent.
+- La fusion se fait par pull request vers `dev`, puis la branche est supprimée.
+- `dev` est fusionnée dans `main` par pull request quand l'ensemble fonctionne.
 
 ## Commits
 
