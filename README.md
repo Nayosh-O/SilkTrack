@@ -51,10 +51,11 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
         └── save
             ├── mod.rs
             ├── decode.rs    # .dat vers JSON
-            └── locate.rs    # trouve les dossiers et les emplacements
+            ├── locate.rs    # trouve les dossiers et les emplacements
+            └── parse.rs     # informations de chaque emplacement
 ```
 
-À venir : `data/` (listes du jeu), `src/` (interface), puis `parse.rs` et `watch.rs`.
+À venir : `data/` (listes du jeu), `src/` (interface), puis `watch.rs`.
 
 ## Prérequis
 
@@ -75,7 +76,7 @@ cd SilkTrack/src-tauri
 cargo run
 ```
 
-Le programme détecte les dossiers Steam et affiche la complétion de chaque emplacement. Pour un autre
+Le programme détecte les dossiers Steam et affiche les informations de chaque emplacement. Pour un autre
 dossier : `cargo run -- "chemin/du/dossier"`. Les tests se lancent avec `cargo test`.
 
 ## Sauvegardes
