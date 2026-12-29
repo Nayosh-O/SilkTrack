@@ -40,6 +40,7 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
 
 ```
 .
+├── .gitignore
 ├── README.md
 ├── CONVENTIONS.md
 └── src-tauri
