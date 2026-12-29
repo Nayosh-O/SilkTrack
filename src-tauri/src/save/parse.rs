@@ -1,0 +1,91 @@
+//! Extraction des informations d'une sauvegarde décodée.
+
+use std::fmt;
+
+use serde_json::Value;
+
+/// Informations affichées sur un emplacement de sauvegarde.
+#[derive(Debug, PartialEq)]
+pub struct Profile {
+    /// Nombre de masques.
+    pub max_health: u64,
+    pub silk_max: u64,
+    pub rosaries: u64,
+    pub shell_shards: u64,
+    /// Pourcentage calculé par le jeu.
+    pub completion: f64,
+    /// Temps de jeu en secondes.
+    pub play_time: f64,
+    /// Numéros de zone du jeu, qui désignent le lieu de la sauvegarde.
+    pub map_zone: u64,
+    pub extra_rest_zone: u64,
+}
+
+/// Clé absente de `playerData`, ou d'un type inattendu.
+#[derive(Debug)]
+pub struct ParseError(&'static str);
+
+impl fmt::Display for ParseError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "donnée absente ou invalide : {}", self.0)
+    }
+}
+
+impl std::error::Error for ParseError {}
+
+pub fn parse_profile(save: &Value) -> Result<Profile, ParseError> {
+    let player = &save["playerData"];
+    let integer = |key| player[key].as_u64().ok_or(ParseError(key));
+    let decimal = |key| player[key].as_f64().ok_or(ParseError(key));
+
+    Ok(Profile {
+        max_health: integer("maxHealth")?,
+        silk_max: integer("silkMax")?,
+        rosaries: integer("geo")?,
+        shell_shards: integer("ShellShards")?,
+        completion: decimal("completionPercentage")?,
+        play_time: decimal("playTime")?,
+        map_zone: integer("mapZone")?,
+        extra_rest_zone: integer("extraRestZone")?,
+    })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use serde_json::json;
+
+    fn save() -> Value {
+        json!({ "playerData": {
+            "maxHealth": 9, "silkMax": 18, "geo": 2509, "ShellShards": 800,
+            "completionPercentage": 103.0, "playTime": 228590.875,
+            "mapZone": 38, "extraRestZone": 8
+        }})
+    }
+
+    #[test]
+    fn reads_the_profile_fields() {
+        let profile = parse_profile(&save()).unwrap();
+        assert_eq!(
+            profile,
+            Profile {
+                max_health: 9,
+                silk_max: 18,
+                rosaries: 2509,
+                shell_shards: 800,
+                completion: 103.0,
+                play_time: 228590.875,
+                map_zone: 38,
+                extra_rest_zone: 8,
+            }
+        );
+    }
+
+    #[test]
+    fn reports_the_missing_key() {
+        let mut save = save();
+        save["playerData"].as_object_mut().unwrap().remove("geo");
+        let error = parse_profile(&save).unwrap_err();
+        assert_eq!(error.to_string(), "donnée absente ou invalide : geo");
+    }
+}
