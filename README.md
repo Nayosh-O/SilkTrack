@@ -24,7 +24,7 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
 | Détection automatique du dossier de sauvegarde | ✅ En place |
 | Écran de sélection des 4 emplacements, avec choix du dossier | ✅ En place |
 | Sélection ou glisser-déposer manuel d'un fichier | ⏳ Prévu |
-| Actualisation automatique quand le jeu sauvegarde, ou par bouton | ⏳ Prévu |
+| Actualisation automatique quand le jeu sauvegarde, ou par bouton | ✅ En place |
 | Progression globale (valeur du jeu) et par catégorie | ⏳ Prévu |
 | Listes obtenu / manquant, filtres et recherche | ⏳ Prévu |
 | Carte interactive des éléments manquants et de leurs prérequis | ⏳ Prévu |
@@ -33,7 +33,7 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
 
 - **Application :** Tauri 2 (`tauri-plugin-dialog` pour choisir un dossier)
 - **Lecture de la sauvegarde :** Rust (`aes`, `base64`, `serde`, `serde_json`)
-- **Surveillance du fichier :** `notify` (à venir)
+- **Surveillance du fichier :** `notify`
 - **Interface :** HTML, CSS, JavaScript
 - **Données du jeu :** fichiers JSON modifiables dans `data/` (noms des lieux pour l'instant)
 
@@ -65,10 +65,11 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
             ├── mod.rs
             ├── decode.rs    # .dat vers JSON
             ├── locate.rs    # trouve les dossiers et les emplacements
-            └── parse.rs     # informations de chaque emplacement
+            ├── parse.rs     # informations de chaque emplacement
+            └── watch.rs     # prévient quand le jeu sauvegarde
 ```
 
-À venir : les listes du jeu dans `data/`, puis `watch.rs`, `dashboard.js` et `map.js`.
+À venir : les listes du jeu dans `data/`, puis `dashboard.js` et `map.js`.
 
 ## Prérequis
 

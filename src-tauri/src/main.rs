@@ -8,9 +8,11 @@ mod zones;
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
+        .manage(commands::Watching::default())
         .invoke_handler(tauri::generate_handler![
             commands::detect_folders,
-            commands::read_folder
+            commands::read_folder,
+            commands::watch_folder
         ])
         .run(tauri::generate_context!())
         .expect("impossible de lancer SilkTrack");

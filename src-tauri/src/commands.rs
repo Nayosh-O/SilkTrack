@@ -1,13 +1,20 @@
 //! Fonctions appelées par l'interface.
 
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 
+use notify::RecommendedWatcher;
 use serde::Serialize;
+use tauri::{AppHandle, Emitter, State};
 
 use crate::save::locate::{self, SaveFolder};
 use crate::save::parse::Profile;
-use crate::save::{decode, parse};
+use crate::save::{decode, parse, watch};
 use crate::zones;
+
+/// Surveillance du dossier affiché.
+#[derive(Default)]
+pub struct Watching(Mutex<Option<RecommendedWatcher>>);
 
 /// Un emplacement occupé : lisible, ou non.
 #[derive(Serialize)]
@@ -48,6 +55,22 @@ pub async fn detect_folders() -> Vec<Folder> {
 pub async fn read_folder(path: PathBuf) -> Option<Folder> {
     let folder = SaveFolder::read(&path);
     (!folder.is_empty()).then(|| describe_folder(&folder))
+}
+
+/// Envoie `save-changed` à l'interface quand une sauvegarde du dossier change.
+/// Remplace la surveillance précédente.
+#[tauri::command]
+pub fn watch_folder(
+    path: PathBuf,
+    app: AppHandle,
+    watching: State<'_, Watching>,
+) -> Result<(), String> {
+    let watcher = watch::watch(&path, move || {
+        let _ = app.emit("save-changed", ());
+    })
+    .map_err(|e| e.to_string())?;
+    *watching.0.lock().map_err(|e| e.to_string())? = Some(watcher);
+    Ok(())
 }
 
 fn describe_folder(folder: &SaveFolder) -> Folder {

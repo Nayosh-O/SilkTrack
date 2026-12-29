@@ -2,10 +2,15 @@
 
 const { invoke } = window.__TAURI__.core;
 const { open } = window.__TAURI__.dialog;
+const { listen } = window.__TAURI__.event;
 
 const foldersNav = document.getElementById("folders");
 const slotsList = document.getElementById("slots");
 const message = document.getElementById("message");
+
+// Dossier affiché et numéro de l'emplacement sélectionné.
+let currentPath = null;
+let selected = null;
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -61,9 +66,10 @@ function slotCard(slot, number) {
     card.disabled = true;
     card.append(element("span", "label", slot.message));
   } else {
-    card.setAttribute("aria-pressed", "false");
+    card.setAttribute("aria-pressed", String(number === selected));
     card.append(...profileContent(slot.profile, slot.place));
     card.addEventListener("click", () => {
+      selected = number;
       for (const other of slotsList.querySelectorAll("[aria-pressed]")) {
         other.setAttribute("aria-pressed", String(other === card));
       }
@@ -82,6 +88,35 @@ function showSlots(folder) {
   );
 }
 
+// Relit le dossier affiché ; sans dossier, relance la détection.
+async function refresh() {
+  if (currentPath === null) {
+    await start();
+    return;
+  }
+  const folder = await invoke("read_folder", { path: currentPath });
+  if (folder === null) {
+    slotsList.replaceChildren();
+    showMessage("Aucune sauvegarde dans ce dossier");
+  } else {
+    showSlots(folder);
+  }
+}
+
+// Affiche un dossier et surveille ses sauvegardes.
+async function showFolder(path) {
+  currentPath = path;
+  selected = null;
+  let watched = true;
+  try {
+    await invoke("watch_folder", { path });
+  } catch {
+    watched = false;
+  }
+  await refresh();
+  if (!watched) showMessage("Actualisation automatique indisponible");
+}
+
 // Boutons de choix, seulement si plusieurs dossiers Steam ont des sauvegardes.
 function showFolders(folders) {
   const buttons = folders.map((folder) => {
@@ -92,7 +127,7 @@ function showFolders(folders) {
       for (const other of buttons) {
         other.setAttribute("aria-pressed", String(other === button));
       }
-      showSlots(folder);
+      showFolder(folder.path);
     });
     button.setAttribute("aria-pressed", "false");
     return button;
@@ -105,13 +140,12 @@ async function chooseFolder() {
   const path = await open({ directory: true });
   if (path === null) return;
 
-  const folder = await invoke("read_folder", { path });
-  if (folder === null) {
+  if ((await invoke("read_folder", { path })) === null) {
     showMessage("Aucune sauvegarde dans ce dossier");
     return;
   }
   foldersNav.hidden = true;
-  showSlots(folder);
+  await showFolder(path);
 }
 
 async function start() {
@@ -119,11 +153,14 @@ async function start() {
   if (folders.length === 0) {
     showMessage("Aucune sauvegarde trouvée");
   } else if (folders.length === 1) {
-    showSlots(folders[0]);
+    await showFolder(folders[0].path);
   } else {
+    showMessage("");
     showFolders(folders);
   }
 }
 
 document.getElementById("choose").addEventListener("click", chooseFolder);
+document.getElementById("refresh").addEventListener("click", refresh);
+listen("save-changed", refresh);
 start();

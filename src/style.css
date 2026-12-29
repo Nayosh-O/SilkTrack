@@ -54,9 +54,9 @@ button[aria-pressed="true"] {
 
 button:disabled { cursor: default; }
 
-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+nav, .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
 
-nav button, #choose { padding: 0.45rem 1.2rem; }
+nav button, .actions button { padding: 0.45rem 1.2rem; }
 
 #message { margin: 0; color: var(--muted); }
 
