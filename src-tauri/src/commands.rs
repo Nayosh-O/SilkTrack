@@ -1,0 +1,84 @@
+//! Fonctions appelées par l'interface.
+
+use std::path::{Path, PathBuf};
+
+use serde::Serialize;
+
+use crate::save::locate::{self, SaveFolder};
+use crate::save::parse::Profile;
+use crate::save::{decode, parse};
+use crate::zones;
+
+/// Un emplacement occupé : lisible, ou non.
+#[derive(Serialize)]
+#[serde(tag = "status", rename_all = "lowercase")]
+pub enum Slot {
+    Ok {
+        profile: Profile,
+        /// Nom du lieu de la sauvegarde, ou ses numéros s'il est inconnu.
+        place: String,
+    },
+    Error {
+        message: String,
+    },
+}
+
+#[derive(Serialize)]
+pub struct Folder {
+    /// Nom du dossier (identifiant Steam).
+    name: String,
+    path: String,
+    /// `None` pour un emplacement vide.
+    slots: Vec<Option<Slot>>,
+}
+
+/// Dossiers de sauvegardes trouvés automatiquement.
+#[tauri::command]
+pub async fn detect_folders() -> Vec<Folder> {
+    locate::default_root()
+        .map(|root| locate::find_folders(&root))
+        .unwrap_or_default()
+        .iter()
+        .map(describe_folder)
+        .collect()
+}
+
+/// Dossier choisi par le joueur ; `None` s'il ne contient aucune sauvegarde.
+#[tauri::command]
+pub async fn read_folder(path: PathBuf) -> Option<Folder> {
+    let folder = SaveFolder::read(&path);
+    (!folder.is_empty()).then(|| describe_folder(&folder))
+}
+
+fn describe_folder(folder: &SaveFolder) -> Folder {
+    let name = folder.path.file_name().unwrap_or(folder.path.as_os_str());
+    Folder {
+        name: name.to_string_lossy().into_owned(),
+        path: folder.path.display().to_string(),
+        slots: folder
+            .slots
+            .iter()
+            .map(|file| file.as_deref().map(describe_slot))
+            .collect(),
+    }
+}
+
+fn describe_slot(file: &Path) -> Slot {
+    let save = match decode::decode_file(file) {
+        Ok(save) => save,
+        Err(e) => {
+            return Slot::Error {
+                message: e.to_string(),
+            }
+        }
+    };
+    match parse::parse_profile(&save) {
+        Ok(profile) => {
+            let place = zones::place_name(profile.map_zone, profile.extra_rest_zone);
+            Slot::Ok { profile, place }
+        }
+        Err(e) => Slot::Error {
+            message: e.to_string(),
+        },
+    }
+}
