@@ -3,7 +3,7 @@
 Application PC (Windows / Steam) pour les joueurs de *Hollow Knight: Silksong* : elle lit la sauvegarde
 du jeu pour montrer où on en est dans sa progression.
 
-> ⚠️ Projet en cours de développement : seul le décodage de la sauvegarde est écrit.
+> ⚠️ Projet en cours de développement : seules la détection et la lecture des sauvegardes sont écrites.
 
 **Contenu :**
 
@@ -21,7 +21,7 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
 | Fonctionnalité | État |
 |---|---|
 | Décodage de la sauvegarde `.dat`, en lecture seule | ✅ En place |
-| Détection automatique du dossier de sauvegarde | ⏳ Prévu |
+| Détection automatique du dossier de sauvegarde | ✅ En place |
 | Sélection ou glisser-déposer manuel d'un fichier | ⏳ Prévu |
 | Actualisation automatique quand le jeu sauvegarde, ou par bouton | ⏳ Prévu |
 | Progression globale (valeur du jeu) et par catégorie | ⏳ Prévu |
@@ -50,10 +50,11 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
         ├── main.rs          # programme provisoire de vérification
         └── save
             ├── mod.rs
-            └── decode.rs    # .dat vers JSON
+            ├── decode.rs    # .dat vers JSON
+            └── locate.rs    # trouve les dossiers et les emplacements
 ```
 
-À venir : `data/` (listes du jeu), `src/` (interface), puis `locate.rs`, `parse.rs` et `watch.rs`.
+À venir : `data/` (listes du jeu), `src/` (interface), puis `parse.rs` et `watch.rs`.
 
 ## Prérequis
 
@@ -71,11 +72,11 @@ Extensions VS Code conseillées : `rust-analyzer`, `Tauri`, `CodeLLDB`, `Even Be
 ```bash
 git clone https://github.com/Nayosh-O/SilkTrack.git
 cd SilkTrack/src-tauri
-cargo run -- "$USERPROFILE/AppData/LocalLow/Team Cherry/Hollow Knight Silksong/TON_ID/user1.dat"
+cargo run
 ```
 
-Remplacer `TON_ID` par le nom du dossier Steam. Le programme affiche la version du jeu, le pourcentage de
-complétion et le nombre de Reelbugs déposés.
+Le programme détecte les dossiers Steam et affiche la complétion de chaque emplacement. Pour un autre
+dossier : `cargo run -- "chemin/du/dossier"`. Les tests se lancent avec `cargo test`.
 
 ## Sauvegardes
 
