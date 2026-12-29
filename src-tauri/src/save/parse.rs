@@ -2,10 +2,11 @@
 
 use std::fmt;
 
+use serde::Serialize;
 use serde_json::Value;
 
 /// Informations affichées sur un emplacement de sauvegarde.
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Serialize)]
 pub struct Profile {
     /// Nombre de masques.
     pub max_health: u64,

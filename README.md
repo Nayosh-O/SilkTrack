@@ -3,7 +3,7 @@
 Application PC (Windows / Steam) pour les joueurs de *Hollow Knight: Silksong* : elle lit la sauvegarde
 du jeu pour montrer où on en est dans sa progression.
 
-> ⚠️ Projet en cours de développement : seules la détection et la lecture des sauvegardes sont écrites.
+> ⚠️ Projet en cours de développement : seul l'écran de sélection d'un emplacement est en place.
 
 **Contenu :**
 
@@ -22,6 +22,7 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
 |---|---|
 | Décodage de la sauvegarde `.dat`, en lecture seule | ✅ En place |
 | Détection automatique du dossier de sauvegarde | ✅ En place |
+| Écran de sélection des 4 emplacements, avec choix du dossier | ✅ En place |
 | Sélection ou glisser-déposer manuel d'un fichier | ⏳ Prévu |
 | Actualisation automatique quand le jeu sauvegarde, ou par bouton | ⏳ Prévu |
 | Progression globale (valeur du jeu) et par catégorie | ⏳ Prévu |
@@ -30,11 +31,11 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
 
 ## Stack technique
 
-- **Application :** Tauri (pas encore intégré)
-- **Lecture de la sauvegarde :** Rust (`aes`, `base64`, `serde_json`)
+- **Application :** Tauri 2 (`tauri-plugin-dialog` pour choisir un dossier)
+- **Lecture de la sauvegarde :** Rust (`aes`, `base64`, `serde`, `serde_json`)
 - **Surveillance du fichier :** `notify` (à venir)
-- **Interface :** HTML, CSS, JavaScript (à venir)
-- **Données du jeu :** fichiers JSON modifiables, construits depuis le wiki (à venir)
+- **Interface :** HTML, CSS, JavaScript
+- **Données du jeu :** fichiers JSON modifiables dans `data/` (noms des lieux pour l'instant)
 
 ## Structure du projet
 
@@ -43,11 +44,23 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
 ├── .gitignore
 ├── README.md
 ├── CONVENTIONS.md
+├── data
+│   └── zones.json           # nom de chaque lieu (clé : mapZone/extraRestZone)
+├── src                      # interface
+│   ├── index.html
+│   ├── style.css
+│   └── slots.js             # écran de sélection d'un emplacement
 └── src-tauri
     ├── Cargo.toml
     ├── Cargo.lock
+    ├── build.rs
+    ├── tauri.conf.json
+    ├── capabilities         # droits de la fenêtre
+    ├── icons                # icône provisoire
     └── src
-        ├── main.rs          # programme provisoire de vérification
+        ├── main.rs          # lance l'application
+        ├── commands.rs      # fonctions appelées par l'interface
+        ├── zones.rs         # lit data/zones.json
         └── save
             ├── mod.rs
             ├── decode.rs    # .dat vers JSON
@@ -55,7 +68,7 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
             └── parse.rs     # informations de chaque emplacement
 ```
 
-À venir : `data/` (listes du jeu), `src/` (interface), puis `watch.rs`.
+À venir : les listes du jeu dans `data/`, puis `watch.rs`, `dashboard.js` et `map.js`.
 
 ## Prérequis
 
@@ -64,7 +77,7 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
 - [Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/), avec
   « Développement Desktop en C++ »
 - [Rust](https://rustup.rs) avec la chaîne MSVC (`rustup default stable-msvc`)
-- WebView2 (déjà présent sur Windows 11 et les Windows 10 récents), pour la future interface
+- WebView2 (déjà présent sur Windows 11 et les Windows 10 récents), pour l'interface
 
 Extensions VS Code conseillées : `rust-analyzer`, `Tauri`, `CodeLLDB`, `Even Better TOML`.
 
@@ -76,8 +89,8 @@ cd SilkTrack/src-tauri
 cargo run
 ```
 
-Le programme détecte les dossiers Steam et affiche les informations de chaque emplacement. Pour un autre
-dossier : `cargo run -- "chemin/du/dossier"`. Les tests se lancent avec `cargo test`.
+La première compilation prend plusieurs minutes. La fenêtre affiche les 4 emplacements du dossier détecté ;
+le bouton « Choisir un dossier » permet d'en prendre un autre.
 
 ## Sauvegardes
 

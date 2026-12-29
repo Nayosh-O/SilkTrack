@@ -9,3 +9,6 @@ user*.json
 # Image de la carte du jeu (propriété de Team Cherry)
 map_*.png
 map_*.jpg
+
+# Fichiers générés par Tauri
+src-tauri/gen/
