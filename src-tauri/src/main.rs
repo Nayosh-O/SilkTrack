@@ -14,7 +14,8 @@ fn main() {
             commands::detect_folders,
             commands::read_folder,
             commands::watch_folder,
-            commands::read_reelbugs
+            commands::read_reelbugs,
+            commands::quit
         ])
         .run(tauri::generate_context!())
         .expect("impossible de lancer SilkTrack");
