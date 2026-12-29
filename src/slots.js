@@ -73,6 +73,7 @@ function slotCard(slot, number) {
       for (const other of slotsList.querySelectorAll("[aria-pressed]")) {
         other.setAttribute("aria-pressed", String(other === card));
       }
+      openDashboard(slot);
     });
   }
 
@@ -83,6 +84,7 @@ function slotCard(slot, number) {
 
 function showSlots(folder) {
   showMessage("");
+  updateDashboard(folder.slots[selected - 1]);
   slotsList.replaceChildren(
     ...folder.slots.map((slot, i) => slotCard(slot, i + 1)),
   );
@@ -97,6 +99,7 @@ async function refresh() {
   const folder = await invoke("read_folder", { path: currentPath });
   if (folder === null) {
     slotsList.replaceChildren();
+    updateDashboard(null);
     showMessage("Aucune sauvegarde dans ce dossier");
   } else {
     showSlots(folder);

@@ -10,7 +10,7 @@ use tauri::{AppHandle, Emitter, State};
 use crate::save::locate::{self, SaveFolder};
 use crate::save::parse::Profile;
 use crate::save::{decode, parse, watch};
-use crate::zones;
+use crate::{reelbugs, zones};
 
 /// Surveillance du dossier affiché.
 #[derive(Default)]
@@ -24,6 +24,8 @@ pub enum Slot {
         profile: Profile,
         /// Nom du lieu de la sauvegarde, ou ses numéros s'il est inconnu.
         place: String,
+        /// Fichier de l'emplacement, pour en demander le détail.
+        file: PathBuf,
     },
     Error {
         message: String,
@@ -73,6 +75,13 @@ pub fn watch_folder(
     Ok(())
 }
 
+/// Statut de chaque Reelbug dans la sauvegarde d'un emplacement.
+#[tauri::command]
+pub async fn read_reelbugs(file: PathBuf) -> Result<Vec<reelbugs::Entry>, String> {
+    let save = decode::decode_file(&file).map_err(|e| e.to_string())?;
+    Ok(reelbugs::entries(&parse::caught_names(&save)))
+}
+
 fn describe_folder(folder: &SaveFolder) -> Folder {
     let name = folder.path.file_name().unwrap_or(folder.path.as_os_str());
     Folder {
@@ -98,7 +107,11 @@ fn describe_slot(file: &Path) -> Slot {
     match parse::parse_profile(&save) {
         Ok(profile) => {
             let place = zones::place_name(profile.map_zone, profile.extra_rest_zone);
-            Slot::Ok { profile, place }
+            Slot::Ok {
+                profile,
+                place,
+                file: file.to_path_buf(),
+            }
         }
         Err(e) => Slot::Error {
             message: e.to_string(),
