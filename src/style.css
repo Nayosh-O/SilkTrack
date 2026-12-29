@@ -58,6 +58,13 @@ nav, .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.
 
 nav button, .actions button { padding: 0.45rem 1.2rem; }
 
+#quit {
+  position: fixed;
+  top: 0.75rem;
+  right: 0.75rem;
+  padding: 0.45rem 1.2rem;
+}
+
 #message { margin: 0; color: var(--muted); }
 
 ol {

@@ -82,6 +82,12 @@ pub async fn read_reelbugs(file: PathBuf) -> Result<Vec<reelbugs::Entry>, String
     Ok(reelbugs::entries(&parse::caught_names(&save)))
 }
 
+/// Ferme l'application.
+#[tauri::command]
+pub fn quit(app: AppHandle) {
+    app.exit(0);
+}
+
 fn describe_folder(folder: &SaveFolder) -> Folder {
     let name = folder.path.file_name().unwrap_or(folder.path.as_os_str());
     Folder {

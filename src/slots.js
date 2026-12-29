@@ -164,6 +164,7 @@ async function start() {
 }
 
 document.getElementById("choose").addEventListener("click", chooseFolder);
+document.getElementById("quit").addEventListener("click", () => invoke("quit"));
 document.getElementById("refresh").addEventListener("click", refresh);
 listen("save-changed", refresh);
 start();
