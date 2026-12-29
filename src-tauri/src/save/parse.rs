@@ -1,5 +1,6 @@
 //! Extraction des informations d'une sauvegarde décodée.
 
+use std::collections::HashSet;
 use std::fmt;
 
 use serde::Serialize;
@@ -51,6 +52,17 @@ pub fn parse_profile(save: &Value) -> Result<Profile, ParseError> {
     })
 }
 
+/// Noms internes des objets pêchés : encore sur soi (`Collectables`) ou déjà déposés.
+/// Le résultat contient aussi les autres objets de `Collectables`.
+pub fn caught_names(save: &Value) -> HashSet<&str> {
+    ["Collectables", "ReelbugsDeposited"]
+        .iter()
+        .filter_map(|key| save["playerData"][key]["savedData"].as_array())
+        .flatten()
+        .filter_map(|item| item["Name"].as_str())
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -80,6 +92,15 @@ mod tests {
                 extra_rest_zone: 8,
             }
         );
+    }
+
+    #[test]
+    fn gathers_held_and_deposited_names() {
+        let save = json!({ "playerData": {
+            "Collectables": { "savedData": [{ "Name": "A" }] },
+            "ReelbugsDeposited": { "savedData": [{ "Name": "B" }, { "Name": "A" }] }
+        }});
+        assert_eq!(caught_names(&save), HashSet::from(["A", "B"]));
     }
 
     #[test]

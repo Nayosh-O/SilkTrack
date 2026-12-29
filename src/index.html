@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main>
+  <main id="selection">
     <h1>Sélectionner un profil</h1>
     <nav id="folders" hidden></nav>
     <p id="message" hidden></p>
@@ -17,6 +17,21 @@
       <button type="button" id="choose">Choisir un dossier</button>
     </div>
   </main>
+  <main id="dashboard" hidden>
+    <button type="button" id="back">Retour</button>
+    <h1>Progression</h1>
+    <p id="game-completion"></p>
+    <h2>Reelbugs <span id="reelbug-count"></span></h2>
+    <div class="actions" id="filters">
+      <button type="button" data-filter="all" aria-pressed="true">Tout</button>
+      <button type="button" data-filter="obtained" aria-pressed="false">Obtenu</button>
+      <button type="button" data-filter="missing" aria-pressed="false">Manquant uniquement</button>
+    </div>
+    <input type="search" id="search" placeholder="Rechercher" aria-label="Rechercher">
+    <p id="dashboard-message" hidden></p>
+    <ul id="reelbugs"></ul>
+  </main>
+  <script src="dashboard.js"></script>
   <script src="slots.js"></script>
 </body>
 </html>

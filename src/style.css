@@ -121,3 +121,44 @@ ol {
 .completion { font-size: 1.6rem; font-weight: normal; }
 
 .time, .place { color: var(--muted); }
+
+h2 { margin: 0; font-weight: normal; }
+
+#back { align-self: flex-start; padding: 0.45rem 1.2rem; }
+
+#game-completion, #dashboard-message { margin: 0; color: var(--muted); }
+
+#filters button { padding: 0.45rem 1.2rem; }
+
+#search {
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: inherit;
+  font: inherit;
+}
+
+#reelbugs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0.6rem;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#reelbugs li { padding: 0.6rem 0.8rem; border: 1px solid var(--line); background: var(--card); }
+
+#reelbugs li.obtained { border-color: #5f8a6b; }
+
+.head { display: flex; justify-content: space-between; gap: 0.5rem; }
+
+.status { color: var(--muted); }
+
+.obtained .status { color: #9fd0a9; }
+
+.spots { margin: 0.35rem 0 0; color: var(--muted); font-size: 0.9rem; }
+
+.lure { color: var(--text); }

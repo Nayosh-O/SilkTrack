@@ -25,8 +25,8 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
 | Écran de sélection des 4 emplacements, avec choix du dossier | ✅ En place |
 | Sélection ou glisser-déposer manuel d'un fichier | ⏳ Prévu |
 | Actualisation automatique quand le jeu sauvegarde, ou par bouton | ✅ En place |
-| Progression globale (valeur du jeu) et par catégorie | ⏳ Prévu |
-| Listes obtenu / manquant, filtres et recherche | ⏳ Prévu |
+| Progression globale (valeur du jeu) et par catégorie | ⏳ En cours (Reelbugs) |
+| Listes obtenu / manquant, filtres et recherche | ⏳ En cours (Reelbugs) |
 | Carte interactive des éléments manquants et de leurs prérequis | ⏳ Prévu |
 
 ## Stack technique
@@ -45,11 +45,13 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
 ├── README.md
 ├── CONVENTIONS.md
 ├── data
+│   ├── reelbugs.json        # les 60 Reelbugs, leurs lieux et leurres
 │   └── zones.json           # nom de chaque lieu (clé : mapZone/extraRestZone)
 ├── src                      # interface
 │   ├── index.html
 │   ├── style.css
-│   └── slots.js             # écran de sélection d'un emplacement
+│   ├── slots.js             # écran de sélection d'un emplacement
+│   └── dashboard.js         # tableau de bord de progression
 └── src-tauri
     ├── Cargo.toml
     ├── Cargo.lock
@@ -61,6 +63,7 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
         ├── main.rs          # lance l'application
         ├── commands.rs      # fonctions appelées par l'interface
         ├── zones.rs         # lit data/zones.json
+        ├── reelbugs.rs      # lit data/reelbugs.json
         └── save
             ├── mod.rs
             ├── decode.rs    # .dat vers JSON
@@ -69,7 +72,7 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
             └── watch.rs     # prévient quand le jeu sauvegarde
 ```
 
-À venir : les listes du jeu dans `data/`, puis `dashboard.js` et `map.js`.
+À venir : les listes du jeu dans `data/`, puis `map.js`.
 
 ## Prérequis
 
@@ -92,6 +95,12 @@ cargo run
 
 La première compilation prend plusieurs minutes. La fenêtre affiche les 4 emplacements du dossier détecté ;
 le bouton « Choisir un dossier » permet d'en prendre un autre.
+
+## Sources des données
+
+- Noms internes des Reelbugs : [silksong-completionist](https://github.com/Br3zzly/silksong-completionist) (licence MIT)
+- Lieux et leurres : [HollowSilk](https://hollowsilk.gg/silksong/reelbugs/)
+- Noms français : [guide DailyGamer](https://dailygamer.com.br/fr/article/hollow-knight-silksong-sea-of-sorrow-fishing-linecaster-guide/)
 
 ## Sauvegardes
 
