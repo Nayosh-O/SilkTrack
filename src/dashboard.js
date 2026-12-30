@@ -6,7 +6,18 @@ const entryList = document.getElementById("entries");
 const categoriesNav = document.getElementById("categories");
 const searchInput = document.getElementById("search");
 const dashboardMessage = document.getElementById("dashboard-message");
-const filterButtons = [...document.querySelectorAll("#filters button")];
+const filtersBar = document.getElementById("filters");
+const selects = document.getElementById("selects");
+const zoneSelect = document.getElementById("zone");
+const dlcSelect = document.getElementById("dlc");
+
+const FILTERS = [["all", "Tout"], ["obtained", "Obtenu"], ["missing", "Manquant uniquement"]];
+const JOURNAL_FILTERS = [
+  ["all", "Tout"],
+  ["discovered", "Découvert"],
+  ["completed", "Complété"],
+  ["missing", "Pas trouvé"],
+];
 
 let categories = [];
 let current = 0;
@@ -17,12 +28,30 @@ function simplify(text) {
   return text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
 }
 
+// "missing", "obtained", ou pour le journal : "discovered" et "completed".
+function stateOf(entry) {
+  if (!entry.obtained) return "missing";
+  if (!entry.journal) return "obtained";
+  return entry.journal.completed ? "completed" : "discovered";
+}
+
+function statusText(entry) {
+  const state = stateOf(entry);
+  if (state === "completed") return "Complété";
+  if (state === "obtained") return "Obtenu";
+  if (state === "discovered") {
+    const { kills, required } = entry.journal;
+    return required ? `Découvert ${kills} / ${required}` : "Découvert";
+  }
+  return entry.journal ? "Pas trouvé" : "Manquant";
+}
+
 function entryItem(entry) {
-  const item = element("li", entry.obtained ? "obtained" : "missing");
+  const item = element("li", stateOf(entry));
   const head = element("div", "head");
   head.append(
     element("strong", "", entry.name),
-    element("span", "status", entry.obtained ? "Obtenu" : "Manquant"),
+    element("span", "status", statusText(entry)),
   );
   item.append(head);
 
@@ -43,12 +72,59 @@ function renderCategories() {
       button.setAttribute("aria-pressed", String(i === current));
       button.addEventListener("click", () => {
         current = i;
+        filter = "all";
         renderCategories();
+        renderControls();
         renderEntries();
       });
       return button;
     }),
   );
+}
+
+// Filtres et listes déroulantes propres à la catégorie affichée.
+function renderControls() {
+  const entries = categories[current]?.entries ?? [];
+  const journal = entries.some((e) => e.journal);
+  filtersBar.replaceChildren(
+    ...(journal ? JOURNAL_FILTERS : FILTERS).map(([value, label]) => {
+      const button = element("button", "", label);
+      button.type = "button";
+      button.setAttribute("aria-pressed", String(value === filter));
+      button.addEventListener("click", () => {
+        filter = value;
+        renderControls();
+        renderEntries();
+      });
+      return button;
+    }),
+  );
+
+  // La zone choisie est gardée quand la sauvegarde est relue.
+  const zones = [...new Set(entries.flatMap((e) => e.zones))].sort((a, b) =>
+    a.localeCompare(b, "fr"),
+  );
+  const zone = zones.includes(zoneSelect.value) ? zoneSelect.value : "";
+  zoneSelect.replaceChildren(
+    new Option("Toutes les zones", ""),
+    ...zones.map((name) => new Option(name, name)),
+  );
+  zoneSelect.value = zone;
+  selects.hidden = !journal;
+  if (!journal) {
+    zoneSelect.value = "";
+    dlcSelect.value = "";
+  }
+}
+
+function countText(category) {
+  const { name, entries } = category;
+  const total = entries.length;
+  const share = (n) => `${n} / ${total} (${Math.floor((n / total) * 100)}%)`;
+  const obtained = entries.filter((e) => e.obtained).length;
+  if (!entries.some((e) => e.journal)) return `${name} ${share(obtained)}`;
+  const completed = entries.filter((e) => e.journal.completed).length;
+  return `Découverts ${share(obtained)} · Complétés ${share(completed)}`;
 }
 
 function renderEntries() {
@@ -59,15 +135,16 @@ function renderEntries() {
     entryList.replaceChildren();
     return;
   }
-  const obtained = category.entries.filter((e) => e.obtained).length;
-  const percent = Math.floor((obtained / category.entries.length) * 100);
-  count.textContent =
-    `${category.name} ${obtained} / ${category.entries.length} (${percent}%)`;
+  count.textContent = countText(category);
 
   const query = simplify(searchInput.value.trim());
   const visible = category.entries.filter((entry) => {
     if (filter === "obtained" && !entry.obtained) return false;
     if (filter === "missing" && entry.obtained) return false;
+    if (filter === "discovered" && stateOf(entry) !== "discovered") return false;
+    if (filter === "completed" && stateOf(entry) !== "completed") return false;
+    if (zoneSelect.value && !entry.zones.includes(zoneSelect.value)) return false;
+    if (dlcSelect.value && entry.dlc !== (dlcSelect.value === "dlc")) return false;
     const text = [entry.name, ...entry.details.flatMap((d) => [d.label, d.text])];
     return simplify(text.join(" ")).includes(query);
   });
@@ -92,12 +169,14 @@ async function updateDashboard(slot) {
     dashboardMessage.hidden = false;
   }
   renderCategories();
+  renderControls();
   renderEntries();
 }
 
 async function openDashboard(slot) {
   categories = [];
   renderCategories();
+  renderControls();
   renderEntries();
   selectionView.hidden = true;
   dashboardView.hidden = false;
@@ -110,14 +189,7 @@ function closeDashboard() {
   selectionView.hidden = false;
 }
 
-for (const button of filterButtons) {
-  button.addEventListener("click", () => {
-    filter = button.dataset.filter;
-    for (const other of filterButtons) {
-      other.setAttribute("aria-pressed", String(other === button));
-    }
-    renderEntries();
-  });
-}
 searchInput.addEventListener("input", renderEntries);
+zoneSelect.addEventListener("change", renderEntries);
+dlcSelect.addEventListener("change", renderEntries);
 document.getElementById("back").addEventListener("click", closeDashboard);

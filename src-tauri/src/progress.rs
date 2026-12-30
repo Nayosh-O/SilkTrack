@@ -19,6 +19,18 @@ pub struct Entry {
     pub name: String,
     pub obtained: bool,
     pub details: Vec<Detail>,
+    /// Fiche du journal de chasse, pour les ennemis.
+    pub journal: Option<Journal>,
+    pub zones: Vec<String>,
+    pub dlc: bool,
+}
+
+#[derive(Serialize)]
+pub struct Journal {
+    pub kills: u64,
+    /// Victoires qui complètent la fiche ; absent si le nombre n'est pas connu.
+    pub required: Option<u64>,
+    pub completed: bool,
 }
 
 /// Ligne d'information d'un élément ; `label` peut être vide.
@@ -52,6 +64,17 @@ struct Boss {
 }
 
 #[derive(Deserialize)]
+struct Enemy {
+    /// Nom interne dans le journal de chasse.
+    id: String,
+    name: String,
+    kills: Option<u64>,
+    zones: Vec<String>,
+    #[serde(default)]
+    dlc: bool,
+}
+
+#[derive(Deserialize)]
 #[serde(rename_all = "lowercase")]
 enum Rule {
     /// Booléen de `playerData`.
@@ -69,6 +92,11 @@ static BOSSES: LazyLock<Vec<Boss>> = LazyLock::new(|| {
     serde_json::from_str(include_str!("../../data/bosses.json")).expect("data/bosses.json invalide")
 });
 
+static ENEMIES: LazyLock<Vec<Enemy>> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("../../data/enemies.json"))
+        .expect("data/enemies.json invalide")
+});
+
 /// Toutes les catégories, avec le statut de chaque élément dans la sauvegarde.
 pub fn categories(save: &Value) -> Vec<Category> {
     vec![
@@ -79,6 +107,10 @@ pub fn categories(save: &Value) -> Vec<Category> {
         Category {
             name: "Boss",
             entries: bosses(save),
+        },
+        Category {
+            name: "Ennemis",
+            entries: enemies(save),
         },
     ]
 }
@@ -91,6 +123,9 @@ fn reelbugs(save: &Value) -> Vec<Entry> {
             name: reelbug.name.clone(),
             obtained: caught.contains(reelbug.id.as_str()),
             details: by_lure(&reelbug.spots),
+            journal: None,
+            zones: Vec::new(),
+            dlc: false,
         })
         .collect()
 }
@@ -130,6 +165,34 @@ fn bosses(save: &Value) -> Vec<Entry> {
                     text: place.clone(),
                 })
                 .collect(),
+            journal: None,
+            zones: Vec::new(),
+            dlc: false,
+        })
+        .collect()
+}
+
+/// Un ennemi est obtenu (découvert) dès sa première victoire.
+fn enemies(save: &Value) -> Vec<Entry> {
+    ENEMIES
+        .iter()
+        .map(|enemy| {
+            let kills = parse::kills(save, &enemy.id);
+            Entry {
+                name: enemy.name.clone(),
+                obtained: kills > 0,
+                details: vec![Detail {
+                    label: String::new(),
+                    text: enemy.zones.join(", "),
+                }],
+                journal: Some(Journal {
+                    kills,
+                    required: enemy.kills,
+                    completed: enemy.kills.is_some_and(|required| kills >= required),
+                }),
+                zones: enemy.zones.clone(),
+                dlc: enemy.dlc,
+            }
         })
         .collect()
 }
@@ -167,5 +230,22 @@ mod tests {
             obtained(&list[1].entries),
             ["Mère Forestière", "Grandes Volucornes", "Lace Déchue"]
         );
+    }
+
+    #[test]
+    fn completes_an_enemy_at_the_required_kills() {
+        let save = json!({ "playerData": { "EnemyJournalKillData": { "list": [
+            { "Name": "MossBone Crawler", "Record": { "Kills": 25 } },
+            { "Name": "MossBone Fly", "Record": { "Kills": 19 } }
+        ]}}});
+        let list = enemies(&save);
+        assert_eq!(list.len(), 217);
+        assert_eq!(obtained(&list), ["Ver Verdoyant", "Moucheton Verdoyant"]);
+        let completed: Vec<&str> = list
+            .iter()
+            .filter(|e| e.journal.as_ref().is_some_and(|j| j.completed))
+            .map(|e| e.name.as_str())
+            .collect();
+        assert_eq!(completed, ["Ver Verdoyant"]);
     }
 }
