@@ -24,11 +24,11 @@ pub struct Entry {
     pub journal: Option<Journal>,
     pub zones: Vec<String>,
     pub dlc: bool,
-    /// Chiffres de la fiche, pour les ennemis.
+    /// Chiffres de la fiche, pour les ennemis et les boss.
     pub stats: Option<Stats>,
 }
 
-/// Contenu de la fiche d'un ennemi ; un champ absent n'est pas connu.
+/// Contenu de la fiche d'un ennemi ou d'un boss ; un champ absent n'est pas connu.
 #[derive(Clone, Default, Deserialize, Serialize)]
 pub struct Stats {
     pub hp: Option<String>,
@@ -38,6 +38,12 @@ pub struct Stats {
     /// Coups pour tuer, de la première aiguille à la dernière.
     pub hits: Option<String>,
     pub drops: Option<String>,
+    /// Récompense, pour les boss.
+    pub reward: Option<String>,
+    /// Victoires qui complètent la fiche du journal, pour les boss.
+    pub required: Option<u64>,
+    /// Victoires lues dans la sauvegarde, pour les boss.
+    pub kills: Option<u64>,
 }
 
 #[derive(Serialize)]
@@ -118,6 +124,12 @@ static ENEMY_STATS: LazyLock<HashMap<String, Stats>> = LazyLock::new(|| {
         .expect("data/enemy_stats.json invalide")
 });
 
+/// Chiffres des fiches des boss, par nom affiché.
+static BOSS_STATS: LazyLock<HashMap<String, Stats>> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("../../data/boss_stats.json"))
+        .expect("data/boss_stats.json invalide")
+});
+
 /// Toutes les catégories, avec le statut de chaque élément dans la sauvegarde.
 pub fn categories(save: &Value) -> Vec<Category> {
     vec![
@@ -190,9 +202,19 @@ fn bosses(save: &Value) -> Vec<Entry> {
             journal: None,
             zones: Vec::new(),
             dlc: false,
-            stats: None,
+            stats: Some(boss_stats(save, boss)),
         })
         .collect()
+}
+
+fn boss_stats(save: &Value, boss: &Boss) -> Stats {
+    let mut stats = BOSS_STATS.get(&boss.name).cloned().unwrap_or_default();
+    // Un boss détecté par un drapeau n'a pas de compteur à lui.
+    stats.kills = boss.rules.iter().find_map(|rule| match rule {
+        Rule::Kill(name) => Some(parse::kills(save, name)),
+        Rule::Flag(_) => None,
+    });
+    stats
 }
 
 /// Un ennemi est obtenu (découvert) dès sa première victoire.
@@ -260,6 +282,14 @@ mod tests {
     fn every_sheet_belongs_to_an_enemy() {
         for id in ENEMY_STATS.keys() {
             assert!(ENEMIES.iter().any(|e| &e.id == id), "{id}");
+        }
+    }
+
+    #[test]
+    fn every_boss_has_a_sheet() {
+        assert_eq!(BOSS_STATS.len(), BOSSES.len());
+        for boss in BOSSES.iter() {
+            assert!(BOSS_STATS.contains_key(&boss.name), "{}", boss.name);
         }
     }
 
