@@ -22,7 +22,8 @@
     <button type="button" id="back">Retour</button>
     <h1>Progression</h1>
     <p id="game-completion"></p>
-    <h2>Reelbugs <span id="reelbug-count"></span></h2>
+    <nav id="categories"></nav>
+    <h2 id="category-count"></h2>
     <div class="actions" id="filters">
       <button type="button" data-filter="all" aria-pressed="true">Tout</button>
       <button type="button" data-filter="obtained" aria-pressed="false">Obtenu</button>
@@ -30,7 +31,7 @@
     </div>
     <input type="search" id="search" placeholder="Rechercher" aria-label="Rechercher">
     <p id="dashboard-message" hidden></p>
-    <ul id="reelbugs"></ul>
+    <ul id="entries"></ul>
   </main>
   <script src="dashboard.js"></script>
   <script src="slots.js"></script>
