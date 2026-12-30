@@ -94,7 +94,6 @@ Aucun bug bloquant connu. Limites actuelles des données :
 - Capitaine Sang-Bleu : récompense du second combat inconnue.
 - Le second combat contre Lace n'est pas une entrée séparée.
 - Salvation Invoquée n'existe qu'en mode Âme d'acier : « Manquant » sur une partie normale.
-- L'avertissement en haut du `README.md` est dépassé (il ne cite que l'écran de sélection).
 - L'icône de l'application est provisoire.
 
 ## Prochaines étapes

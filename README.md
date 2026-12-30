@@ -3,7 +3,8 @@
 Application PC (Windows / Steam) pour les joueurs de *Hollow Knight: Silksong* : elle lit la sauvegarde
 du jeu pour montrer où on en est dans sa progression.
 
-> ⚠️ Projet en cours de développement : seul l'écran de sélection d'un emplacement est en place.
+> ⚠️ Projet en cours de développement : le tableau de bord suit pour l'instant les Reelbugs, les boss et les
+> ennemis. Les autres catégories et la carte interactive sont à venir.
 
 **Contenu :**
 
@@ -27,6 +28,7 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
 | Actualisation automatique quand le jeu sauvegarde, ou par bouton | ✅ En place |
 | Progression globale (valeur du jeu) et par catégorie | ⏳ En cours (Reelbugs, boss, ennemis) |
 | Listes obtenu / manquant, filtres et recherche | ⏳ En cours (Reelbugs, boss, ennemis) |
+| Fiche détaillée des ennemis et des boss | ✅ En place |
 | Carte interactive des éléments manquants et de leurs prérequis | ⏳ Prévu |
 
 ## Stack technique
@@ -35,7 +37,7 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
 - **Lecture de la sauvegarde :** Rust (`aes`, `base64`, `serde`, `serde_json`)
 - **Surveillance du fichier :** `notify`
 - **Interface :** HTML, CSS, JavaScript
-- **Données du jeu :** fichiers JSON modifiables dans `data/` (noms des lieux pour l'instant)
+- **Données du jeu :** fichiers JSON modifiables dans `data/`
 
 ## Structure du projet
 
@@ -44,6 +46,7 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
 ├── .gitignore
 ├── README.md
 ├── CONVENTIONS.md
+├── CLAUDE.md                # résumé du projet pour Claude Code
 ├── data
 │   ├── bosses.json          # les 49 boss et leur détection
 │   ├── enemies.json         # les 217 ennemis : victoires requises et zones
@@ -76,7 +79,7 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
             └── watch.rs     # prévient quand le jeu sauvegarde
 ```
 
-À venir : les listes du jeu dans `data/`, puis `map.js`.
+À venir : les autres listes du jeu dans `data/`, puis `map.js`.
 
 ## Prérequis
 
@@ -98,7 +101,7 @@ cargo run
 ```
 
 La première compilation prend plusieurs minutes. La fenêtre affiche les 4 emplacements du dossier détecté ;
-le bouton « Choisir un dossier » permet d'en prendre un autre.
+le bouton « Choisir un dossier » permet d'en prendre un autre. Choisir un emplacement ouvre son tableau de bord.
 
 ## Sources des données
 
