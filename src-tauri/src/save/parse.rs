@@ -63,6 +63,20 @@ pub fn caught_names(save: &Value) -> HashSet<&str> {
         .collect()
 }
 
+/// Booléen de `playerData` ; faux s'il est absent.
+pub fn flag(save: &Value, key: &str) -> bool {
+    save["playerData"][key].as_bool().unwrap_or(false)
+}
+
+/// Nombre de victoires contre un ennemi d'après le journal de chasse.
+pub fn kills(save: &Value, name: &str) -> u64 {
+    save["playerData"]["EnemyJournalKillData"]["list"]
+        .as_array()
+        .and_then(|list| list.iter().find(|enemy| enemy["Name"] == name))
+        .and_then(|enemy| enemy["Record"]["Kills"].as_u64())
+        .unwrap_or(0)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

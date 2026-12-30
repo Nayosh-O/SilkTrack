@@ -1,0 +1,115 @@
+# SilkTrack
+
+Application PC (Windows / Steam) pour les joueurs de *Hollow Knight: Silksong* : elle lit la sauvegarde
+du jeu pour montrer où on en est dans sa progression.
+
+> ⚠️ Projet en cours de développement : seul l'écran de sélection d'un emplacement est en place.
+
+**Contenu :**
+
+- [Fonctionnalités](#fonctionnalités)
+- [Stack technique](#stack-technique)
+- [Structure du projet](#structure-du-projet)
+- [Prérequis](#prérequis)
+- [Démarrage](#démarrage)
+- [Sauvegardes](#sauvegardes)
+
+Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md](CONVENTIONS.md).
+
+## Fonctionnalités
+
+| Fonctionnalité | État |
+|---|---|
+| Décodage de la sauvegarde `.dat`, en lecture seule | ✅ En place |
+| Détection automatique du dossier de sauvegarde | ✅ En place |
+| Écran de sélection des 4 emplacements, avec choix du dossier | ✅ En place |
+| Sélection ou glisser-déposer manuel d'un fichier | ⏳ Prévu |
+| Actualisation automatique quand le jeu sauvegarde, ou par bouton | ✅ En place |
+| Progression globale (valeur du jeu) et par catégorie | ⏳ En cours (Reelbugs, boss) |
+| Listes obtenu / manquant, filtres et recherche | ⏳ En cours (Reelbugs, boss) |
+| Carte interactive des éléments manquants et de leurs prérequis | ⏳ Prévu |
+
+## Stack technique
+
+- **Application :** Tauri 2 (`tauri-plugin-dialog` pour choisir un dossier)
+- **Lecture de la sauvegarde :** Rust (`aes`, `base64`, `serde`, `serde_json`)
+- **Surveillance du fichier :** `notify`
+- **Interface :** HTML, CSS, JavaScript
+- **Données du jeu :** fichiers JSON modifiables dans `data/` (noms des lieux pour l'instant)
+
+## Structure du projet
+
+```
+.
+├── .gitignore
+├── README.md
+├── CONVENTIONS.md
+├── data
+│   ├── bosses.json          # les 49 boss et leur détection
+│   ├── reelbugs.json        # les 60 Reelbugs, leurs lieux et leurres
+│   └── zones.json           # nom de chaque lieu (clé : mapZone/extraRestZone)
+├── src                      # interface
+│   ├── index.html
+│   ├── style.css
+│   ├── slots.js             # écran de sélection d'un emplacement
+│   └── dashboard.js         # tableau de bord de progression
+└── src-tauri
+    ├── Cargo.toml
+    ├── Cargo.lock
+    ├── build.rs
+    ├── tauri.conf.json
+    ├── capabilities         # droits de la fenêtre
+    ├── icons                # icône provisoire
+    └── src
+        ├── main.rs          # lance l'application
+        ├── commands.rs      # fonctions appelées par l'interface
+        ├── zones.rs         # lit data/zones.json
+        ├── progress.rs      # catégories du tableau de bord
+        └── save
+            ├── mod.rs
+            ├── decode.rs    # .dat vers JSON
+            ├── locate.rs    # trouve les dossiers et les emplacements
+            ├── parse.rs     # informations de chaque emplacement
+            └── watch.rs     # prévient quand le jeu sauvegarde
+```
+
+À venir : les listes du jeu dans `data/`, puis `map.js`.
+
+## Prérequis
+
+- Windows 10 ou 11
+- [Git](https://git-scm.com/downloads) (avec Git Bash)
+- [Microsoft C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/), avec
+  « Développement Desktop en C++ »
+- [Rust](https://rustup.rs) avec la chaîne MSVC (`rustup default stable-msvc`)
+- WebView2 (déjà présent sur Windows 11 et les Windows 10 récents), pour l'interface
+
+Extensions VS Code conseillées : `rust-analyzer`, `Tauri`, `CodeLLDB`, `Even Better TOML`.
+
+## Démarrage
+
+```bash
+git clone https://github.com/Nayosh-O/SilkTrack.git
+cd SilkTrack/src-tauri
+cargo run
+```
+
+La première compilation prend plusieurs minutes. La fenêtre affiche les 4 emplacements du dossier détecté ;
+le bouton « Choisir un dossier » permet d'en prendre un autre.
+
+## Sources des données
+
+- Noms internes des Reelbugs : [silksong-completionist](https://github.com/Br3zzly/silksong-completionist) (licence MIT)
+- Détection des boss : silksong-completionist
+- Noms et lieux des boss : [EtalonGame](https://etalongame.com/fr/hollow-knight-silksong-all-bosses/),
+  [wiki français](https://fr.hollowknight.wiki/w/Boss_(Silksong))
+- Lieux et leurres des Reelbugs : [HollowSilk](https://hollowsilk.gg/silksong/reelbugs/)
+- Noms français : [guide DailyGamer](https://dailygamer.com.br/fr/article/hollow-knight-silksong-sea-of-sorrow-fishing-linecaster-guide/)
+
+## Sauvegardes
+
+Les sauvegardes se trouvent dans
+`%USERPROFILE%\AppData\LocalLow\Team Cherry\Hollow Knight Silksong\<ID Steam>\` (`user1.dat` à `user4.dat`,
+un fichier par emplacement).
+
+SilkTrack les ouvre **en lecture seule** et ne les modifie jamais.
