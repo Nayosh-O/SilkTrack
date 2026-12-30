@@ -77,15 +77,19 @@ function fillSheet(entry) {
   const { stats, journal } = entry;
   document.getElementById("sheet-name").textContent = entry.name;
   document.getElementById("sheet-status").textContent = statusText(entry);
+  // Seuls les ennemis ont une fiche de journal ; un boss a un lieu et une récompense.
+  const { required, kills } = journal ?? stats;
   const rows = [
-    ["Zones", entry.zones.join(", ")],
-    ["Victoires requises", journal.required],
-    ["Victoires", journal.kills],
+    journal
+      ? ["Zones", entry.zones.join(", ")]
+      : ["Lieu", entry.details.map((d) => d.text).join(", ")],
+    ["Victoires requises", required],
+    ["Victoires", kills],
     ["PV", stats.hp],
     ["PV en version filée noire", stats.hp_black],
     ["Dégâts par coup", stats.damage],
     ["Coups pour tuer (de la première à la dernière aiguille)", stats.hits],
-    ["Butin", stats.drops],
+    journal ? ["Butin", stats.drops] : ["Récompense", stats.reward],
   ];
   document.getElementById("sheet-rows").replaceChildren(
     ...rows.flatMap(([label, value]) => [

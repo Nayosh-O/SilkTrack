@@ -47,6 +47,7 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
 ├── data
 │   ├── bosses.json          # les 49 boss et leur détection
 │   ├── enemies.json         # les 217 ennemis : victoires requises et zones
+│   ├── boss_stats.json      # chiffres des fiches des boss
 │   ├── enemy_stats.json     # chiffres des fiches des ennemis
 │   ├── reelbugs.json        # les 60 Reelbugs, leurs lieux et leurres
 │   └── zones.json           # nom de chaque lieu (clé : mapZone/extraRestZone)
@@ -111,6 +112,7 @@ le bouton « Choisir un dossier » permet d'en prendre un autre.
   [HollowSilk](https://hollowsilk.gg/silksong/enemies/)
 - Noms français et zones des ennemis : [Millenium](https://www.millenium.org/guide/428140.html)
 - Chiffres des fiches des ennemis : [HollowSilk](https://hollowsilk.gg/silksong/enemies/)
+- Chiffres et récompenses des boss : [HollowSilk](https://hollowsilk.gg/silksong/bosses/)
 - Lieux et leurres des Reelbugs : [HollowSilk](https://hollowsilk.gg/silksong/reelbugs/)
 - Noms français : [guide DailyGamer](https://dailygamer.com.br/fr/article/hollow-knight-silksong-sea-of-sorrow-fishing-linecaster-guide/)
 
