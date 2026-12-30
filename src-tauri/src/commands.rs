@@ -10,7 +10,7 @@ use tauri::{AppHandle, Emitter, State};
 use crate::save::locate::{self, SaveFolder};
 use crate::save::parse::Profile;
 use crate::save::{decode, parse, watch};
-use crate::{reelbugs, zones};
+use crate::{progress, zones};
 
 /// Surveillance du dossier affiché.
 #[derive(Default)]
@@ -75,11 +75,11 @@ pub fn watch_folder(
     Ok(())
 }
 
-/// Statut de chaque Reelbug dans la sauvegarde d'un emplacement.
+/// Progression de chaque catégorie dans la sauvegarde d'un emplacement.
 #[tauri::command]
-pub async fn read_reelbugs(file: PathBuf) -> Result<Vec<reelbugs::Entry>, String> {
+pub async fn read_progress(file: PathBuf) -> Result<Vec<progress::Category>, String> {
     let save = decode::decode_file(&file).map_err(|e| e.to_string())?;
-    Ok(reelbugs::entries(&parse::caught_names(&save)))
+    Ok(progress::categories(&save))
 }
 
 /// Ferme l'application.
