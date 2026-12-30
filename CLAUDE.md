@@ -1,0 +1,107 @@
+# SilkTrack
+
+Application PC (Windows / Steam) qui lit la sauvegarde de *Hollow Knight: Silksong*, en lecture seule,
+et montre la progression du joueur. Dépôt public : `Nayosh-O/SilkTrack`.
+
+État au 30 décembre 2026. Détails dans `README.md`, règles complètes dans `CONVENTIONS.md`.
+
+## Règles de travail
+
+- Ne rien ajouter qui n'a pas été demandé : proposer d'abord, attendre l'accord.
+- Avancer étape par étape. S'il manque une information, la demander.
+- Ne jamais ouvrir une sauvegarde en écriture.
+- Ne jamais inventer une clé de sauvegarde : la vérifier sur une vraie sauvegarde.
+- Un nom pas encore en français ou pas vérifié porte un astérisque (`Hook Hermit *`).
+- Une donnée sans source fiable reste absente du JSON : l'interface affiche « Inconnu ».
+- Ne jamais versionner les sauvegardes, l'image de la carte ou les sprites du jeu.
+
+## Technologies
+
+- **Application :** Tauri 2, `tauri-plugin-dialog`
+- **Backend :** Rust 2021 (`aes`, `base64`, `serde`, `serde_json`, `notify`)
+- **Interface :** HTML, CSS et JavaScript sans framework ni étape de build
+- **Données :** JSON dans `data/`, inclus à la compilation (`include_str!`)
+
+## Architecture
+
+```
+data/                   données du jeu
+  bosses.json           49 boss : nom, lieu, règles de détection
+  boss_stats.json       fiches des boss (clé : nom affiché)
+  enemies.json          217 ennemis : id interne, victoires requises, zones, DLC
+  enemy_stats.json      fiches des ennemis (clé : id interne)
+  reelbugs.json         60 Reelbugs : lieux et leurres
+  zones.json            noms des lieux (clé : mapZone/extraRestZone)
+src/                    interface
+  slots.js              écran des 4 emplacements
+  dashboard.js          catégories, filtres, recherche, fiches
+src-tauri/src/
+  commands.rs           commandes appelées par l'interface
+  progress.rs           construit les catégories à partir de data/ et de la sauvegarde
+  zones.rs              lit zones.json
+  save/decode.rs        .dat vers JSON
+  save/locate.rs        trouve les dossiers et les emplacements
+  save/parse.rs         lit les valeurs (profil, drapeaux, victoires)
+  save/watch.rs         surveille le dossier
+```
+
+- **Flux :** `.dat` → `decode` → `parse` → `progress` → commande `read_progress` → `dashboard.js`.
+- **Commandes :** `detect_folders`, `read_folder`, `watch_folder`, `read_progress`, `quit`.
+- **Actualisation :** `watch.rs` détecte une sauvegarde, l'événement `save-changed` relance la lecture.
+- **Ennemis et boss :** détectés par les compteurs de `playerData.EnemyJournalKillData.list`. Les Grandes
+  Volucornes et la Volucorne en Furie partagent un compteur, elles utilisent donc un drapeau.
+- **Reelbugs :** obtenu = pêché, même non déposé.
+- **Renommer un boss :** changer son nom dans `bosses.json` et dans `boss_stats.json`.
+
+## Commandes
+
+Depuis `src-tauri/` :
+
+```bash
+cargo run
+cargo test
+cargo fmt
+cargo clippy --all-targets -- -D warnings
+```
+
+## Git
+
+- `main` : version stable. `dev` : intégration. Une branche `type/nom-court` par partie, créée depuis `dev`.
+- Commits : `type(portée): description` en français, portées `save`, `data`, `ui`, `map`.
+- Pull request vers `dev`, avec un merge commit, puis suppression de la branche.
+- Lancer `git add` depuis la racine et vérifier `git status` : des copies de fichiers ont déjà été
+  commit par erreur dans `src-tauri/`.
+
+## Terminé (fusionné dans `dev`)
+
+- Décodage de la sauvegarde et détection du dossier, avec choix manuel du dossier
+- Écran des 4 emplacements, bouton « Quitter »
+- Actualisation automatique et par bouton
+- Tableau de bord : pourcentage du jeu, total par catégorie, filtres, recherche
+- Catégories Reelbugs, Boss et Ennemis (découvert / complété, filtres par zone et DLC)
+- Fiche au clic pour les ennemis et les boss
+
+## Problèmes connus
+
+Aucun bug bloquant connu. Limites actuelles des données :
+
+- 6 ennemis sans chiffres : Feu Follet, Bouefrasse, Fouisseur des Sables, Tentacules du Néant,
+  Spore Salin, Flinnskipper.
+- 4 ennemis sans zone : Tentacules du Néant, Masse du Néant, Ombrelisse, Flinnskipper.
+- Noms à traduire ou à vérifier : 20 ennemis du DLC, des objets (butins, récompenses) et quelques lieux.
+- PV en version filée noire souvent inconnus.
+- Plasmidia : coups pour tuer et victoires requises inconnus.
+- Capitaine Sang-Bleu : récompense du second combat inconnue.
+- Le second combat contre Lace n'est pas une entrée séparée.
+- Salvation Invoquée n'existe qu'en mode Âme d'acier : « Manquant » sur une partie normale.
+- L'avertissement en haut du `README.md` est dépassé (il ne cite que l'écran de sélection).
+- L'icône de l'application est provisoire.
+
+## Prochaines étapes
+
+1. Catégories restantes : outils, quêtes, améliorations (ordre à choisir)
+2. Sélection ou glisser-déposer d'un fichier de sauvegarde
+3. Carte interactive des éléments manquants et de leurs prérequis, sur la vraie carte du jeu
+4. Images dans les fiches (reportées, jamais dans le dépôt public)
+5. Fusion de `dev` dans `main` quand l'ensemble fonctionne
+6. Refonte du design à la fin, dans le style du jeu
