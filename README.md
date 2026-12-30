@@ -25,8 +25,8 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
 | Écran de sélection des 4 emplacements, avec choix du dossier | ✅ En place |
 | Sélection ou glisser-déposer manuel d'un fichier | ⏳ Prévu |
 | Actualisation automatique quand le jeu sauvegarde, ou par bouton | ✅ En place |
-| Progression globale (valeur du jeu) et par catégorie | ⏳ En cours (Reelbugs, boss) |
-| Listes obtenu / manquant, filtres et recherche | ⏳ En cours (Reelbugs, boss) |
+| Progression globale (valeur du jeu) et par catégorie | ⏳ En cours (Reelbugs, boss, ennemis) |
+| Listes obtenu / manquant, filtres et recherche | ⏳ En cours (Reelbugs, boss, ennemis) |
 | Carte interactive des éléments manquants et de leurs prérequis | ⏳ Prévu |
 
 ## Stack technique
@@ -46,6 +46,7 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
 ├── CONVENTIONS.md
 ├── data
 │   ├── bosses.json          # les 49 boss et leur détection
+│   ├── enemies.json         # les 217 ennemis : victoires requises et zones
 │   ├── reelbugs.json        # les 60 Reelbugs, leurs lieux et leurres
 │   └── zones.json           # nom de chaque lieu (clé : mapZone/extraRestZone)
 ├── src                      # interface
@@ -103,6 +104,11 @@ le bouton « Choisir un dossier » permet d'en prendre un autre.
 - Détection des boss : silksong-completionist
 - Noms et lieux des boss : [EtalonGame](https://etalongame.com/fr/hollow-knight-silksong-all-bosses/),
   [wiki français](https://fr.hollowknight.wiki/w/Boss_(Silksong))
+- Noms internes des ennemis : silksong-completionist
+- Victoires requises par ennemi : [Game8](https://game8.co/games/Hollow-Knight-Silksong/archives/549751),
+  [ShowGamer](https://showgamer.com/en/guides/9432-vse-novye-vragi-v-hollow-knight-silksong-sea-of-sorrow-gde-nayti) (DLC),
+  [HollowSilk](https://hollowsilk.gg/silksong/enemies/)
+- Noms français et zones des ennemis : [Millenium](https://www.millenium.org/guide/428140.html)
 - Lieux et leurres des Reelbugs : [HollowSilk](https://hollowsilk.gg/silksong/reelbugs/)
 - Noms français : [guide DailyGamer](https://dailygamer.com.br/fr/article/hollow-knight-silksong-sea-of-sorrow-fishing-linecaster-guide/)
 

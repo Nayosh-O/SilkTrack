@@ -24,10 +24,14 @@
     <p id="game-completion"></p>
     <nav id="categories"></nav>
     <h2 id="category-count"></h2>
-    <div class="actions" id="filters">
-      <button type="button" data-filter="all" aria-pressed="true">Tout</button>
-      <button type="button" data-filter="obtained" aria-pressed="false">Obtenu</button>
-      <button type="button" data-filter="missing" aria-pressed="false">Manquant uniquement</button>
+    <div class="actions" id="filters"></div>
+    <div class="actions" id="selects" hidden>
+      <select id="zone" aria-label="Zone"></select>
+      <select id="dlc" aria-label="DLC">
+        <option value="">Jeu de base et DLC</option>
+        <option value="base">Jeu de base</option>
+        <option value="dlc">DLC</option>
+      </select>
     </div>
     <input type="search" id="search" placeholder="Rechercher" aria-label="Rechercher">
     <p id="dashboard-message" hidden></p>
