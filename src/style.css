@@ -146,7 +146,7 @@ h2 { margin: 0; font-weight: normal; }
   font: inherit;
 }
 
-#reelbugs {
+#entries {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
   gap: 0.6rem;
@@ -156,9 +156,9 @@ h2 { margin: 0; font-weight: normal; }
   list-style: none;
 }
 
-#reelbugs li { padding: 0.6rem 0.8rem; border: 1px solid var(--line); background: var(--card); }
+#entries li { padding: 0.6rem 0.8rem; border: 1px solid var(--line); background: var(--card); }
 
-#reelbugs li.obtained { border-color: #5f8a6b; }
+#entries li.obtained { border-color: #5f8a6b; }
 
 .head { display: flex; justify-content: space-between; gap: 0.5rem; }
 

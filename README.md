@@ -25,8 +25,8 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
 | Écran de sélection des 4 emplacements, avec choix du dossier | ✅ En place |
 | Sélection ou glisser-déposer manuel d'un fichier | ⏳ Prévu |
 | Actualisation automatique quand le jeu sauvegarde, ou par bouton | ✅ En place |
-| Progression globale (valeur du jeu) et par catégorie | ⏳ En cours (Reelbugs) |
-| Listes obtenu / manquant, filtres et recherche | ⏳ En cours (Reelbugs) |
+| Progression globale (valeur du jeu) et par catégorie | ⏳ En cours (Reelbugs, boss) |
+| Listes obtenu / manquant, filtres et recherche | ⏳ En cours (Reelbugs, boss) |
 | Carte interactive des éléments manquants et de leurs prérequis | ⏳ Prévu |
 
 ## Stack technique
@@ -45,6 +45,7 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
 ├── README.md
 ├── CONVENTIONS.md
 ├── data
+│   ├── bosses.json          # les 49 boss et leur détection
 │   ├── reelbugs.json        # les 60 Reelbugs, leurs lieux et leurres
 │   └── zones.json           # nom de chaque lieu (clé : mapZone/extraRestZone)
 ├── src                      # interface
@@ -63,7 +64,7 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
         ├── main.rs          # lance l'application
         ├── commands.rs      # fonctions appelées par l'interface
         ├── zones.rs         # lit data/zones.json
-        ├── reelbugs.rs      # lit data/reelbugs.json
+        ├── progress.rs      # catégories du tableau de bord
         └── save
             ├── mod.rs
             ├── decode.rs    # .dat vers JSON
@@ -99,7 +100,10 @@ le bouton « Choisir un dossier » permet d'en prendre un autre.
 ## Sources des données
 
 - Noms internes des Reelbugs : [silksong-completionist](https://github.com/Br3zzly/silksong-completionist) (licence MIT)
-- Lieux et leurres : [HollowSilk](https://hollowsilk.gg/silksong/reelbugs/)
+- Détection des boss : silksong-completionist
+- Noms et lieux des boss : [EtalonGame](https://etalongame.com/fr/hollow-knight-silksong-all-bosses/),
+  [wiki français](https://fr.hollowknight.wiki/w/Boss_(Silksong))
+- Lieux et leurres des Reelbugs : [HollowSilk](https://hollowsilk.gg/silksong/reelbugs/)
 - Noms français : [guide DailyGamer](https://dailygamer.com.br/fr/article/hollow-knight-silksong-sea-of-sorrow-fishing-linecaster-guide/)
 
 ## Sauvegardes

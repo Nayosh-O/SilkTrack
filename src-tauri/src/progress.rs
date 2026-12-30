@@ -150,10 +150,11 @@ mod tests {
     #[test]
     fn marks_only_what_the_save_contains() {
         let save = json!({ "playerData": {
-            "defeatedMossMother": true,
+            "defeatedCoralDrillers": true,
             "defeatedBellBeast": false,
             "Collectables": { "savedData": [{ "Name": "Reelbug Spindle" }] },
             "EnemyJournalKillData": { "list": [
+                { "Name": "Mossbone Mother", "Record": { "Kills": 4 } },
                 { "Name": "Lost Lace", "Record": { "Kills": 1 } },
                 { "Name": "Shakra", "Record": { "Kills": 0 } }
             ]}
@@ -164,7 +165,7 @@ mod tests {
         assert_eq!(list[1].entries.len(), 49);
         assert_eq!(
             obtained(&list[1].entries),
-            ["Mère Forestière", "Lace Déchue"]
+            ["Mère Forestière", "Grandes Volucornes", "Lace Déchue"]
         );
     }
 }
