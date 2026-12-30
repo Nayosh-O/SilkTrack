@@ -1,5 +1,6 @@
 //! Catégories du tableau de bord, décrites dans `data/` (intégré à la compilation).
 
+use std::collections::HashMap;
 use std::sync::LazyLock;
 
 use serde::{Deserialize, Serialize};
@@ -23,6 +24,20 @@ pub struct Entry {
     pub journal: Option<Journal>,
     pub zones: Vec<String>,
     pub dlc: bool,
+    /// Chiffres de la fiche, pour les ennemis.
+    pub stats: Option<Stats>,
+}
+
+/// Contenu de la fiche d'un ennemi ; un champ absent n'est pas connu.
+#[derive(Clone, Default, Deserialize, Serialize)]
+pub struct Stats {
+    pub hp: Option<String>,
+    /// Points de vie de la version filée noire.
+    pub hp_black: Option<String>,
+    pub damage: Option<String>,
+    /// Coups pour tuer, de la première aiguille à la dernière.
+    pub hits: Option<String>,
+    pub drops: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -97,6 +112,12 @@ static ENEMIES: LazyLock<Vec<Enemy>> = LazyLock::new(|| {
         .expect("data/enemies.json invalide")
 });
 
+/// Chiffres des fiches, par nom interne.
+static ENEMY_STATS: LazyLock<HashMap<String, Stats>> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("../../data/enemy_stats.json"))
+        .expect("data/enemy_stats.json invalide")
+});
+
 /// Toutes les catégories, avec le statut de chaque élément dans la sauvegarde.
 pub fn categories(save: &Value) -> Vec<Category> {
     vec![
@@ -126,6 +147,7 @@ fn reelbugs(save: &Value) -> Vec<Entry> {
             journal: None,
             zones: Vec::new(),
             dlc: false,
+            stats: None,
         })
         .collect()
 }
@@ -168,6 +190,7 @@ fn bosses(save: &Value) -> Vec<Entry> {
             journal: None,
             zones: Vec::new(),
             dlc: false,
+            stats: None,
         })
         .collect()
 }
@@ -192,6 +215,7 @@ fn enemies(save: &Value) -> Vec<Entry> {
                 }),
                 zones: enemy.zones.clone(),
                 dlc: enemy.dlc,
+                stats: Some(ENEMY_STATS.get(&enemy.id).cloned().unwrap_or_default()),
             }
         })
         .collect()
@@ -230,6 +254,13 @@ mod tests {
             obtained(&list[1].entries),
             ["Mère Forestière", "Grandes Volucornes", "Lace Déchue"]
         );
+    }
+
+    #[test]
+    fn every_sheet_belongs_to_an_enemy() {
+        for id in ENEMY_STATS.keys() {
+            assert!(ENEMIES.iter().any(|e| &e.id == id), "{id}");
+        }
     }
 
     #[test]

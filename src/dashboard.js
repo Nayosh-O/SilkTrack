@@ -10,6 +10,7 @@ const filtersBar = document.getElementById("filters");
 const selects = document.getElementById("selects");
 const zoneSelect = document.getElementById("zone");
 const dlcSelect = document.getElementById("dlc");
+const sheet = document.getElementById("sheet");
 
 const FILTERS = [["all", "Tout"], ["obtained", "Obtenu"], ["missing", "Manquant uniquement"]];
 const JOURNAL_FILTERS = [
@@ -61,7 +62,42 @@ function entryItem(entry) {
     line.append(text);
     item.append(line);
   }
+  if (entry.stats) {
+    item.classList.add("clickable");
+    item.tabIndex = 0;
+    item.addEventListener("click", () => openSheet(entry));
+    item.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") openSheet(entry);
+    });
+  }
   return item;
+}
+
+function fillSheet(entry) {
+  const { stats, journal } = entry;
+  document.getElementById("sheet-name").textContent = entry.name;
+  document.getElementById("sheet-status").textContent = statusText(entry);
+  const rows = [
+    ["Zones", entry.zones.join(", ")],
+    ["Victoires requises", journal.required],
+    ["Victoires", journal.kills],
+    ["PV", stats.hp],
+    ["PV en version filée noire", stats.hp_black],
+    ["Dégâts par coup", stats.damage],
+    ["Coups pour tuer (de la première à la dernière aiguille)", stats.hits],
+    ["Butin", stats.drops],
+  ];
+  document.getElementById("sheet-rows").replaceChildren(
+    ...rows.flatMap(([label, value]) => [
+      element("dt", "", label),
+      element("dd", "", value === null || value === "" ? "Inconnu" : String(value)),
+    ]),
+  );
+}
+
+function openSheet(entry) {
+  fillSheet(entry);
+  sheet.showModal();
 }
 
 function renderCategories() {
@@ -171,6 +207,13 @@ async function updateDashboard(slot) {
   renderCategories();
   renderControls();
   renderEntries();
+  // La fiche ouverte suit la sauvegarde.
+  if (sheet.open) {
+    const name = document.getElementById("sheet-name").textContent;
+    const entry = categories[current]?.entries.find((e) => e.name === name);
+    if (entry) fillSheet(entry);
+    else sheet.close();
+  }
 }
 
 async function openDashboard(slot) {
@@ -185,6 +228,7 @@ async function openDashboard(slot) {
 }
 
 function closeDashboard() {
+  sheet.close();
   dashboardView.hidden = true;
   selectionView.hidden = false;
 }
@@ -192,4 +236,5 @@ function closeDashboard() {
 searchInput.addEventListener("input", renderEntries);
 zoneSelect.addEventListener("change", renderEntries);
 dlcSelect.addEventListener("change", renderEntries);
+document.getElementById("sheet-close").addEventListener("click", () => sheet.close());
 document.getElementById("back").addEventListener("click", closeDashboard);

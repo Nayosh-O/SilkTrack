@@ -184,3 +184,25 @@ select {
 .spots { margin: 0.35rem 0 0; color: var(--muted); font-size: 0.9rem; }
 
 .lure { color: var(--text); }
+
+#entries li.clickable { cursor: pointer; }
+
+#entries li.clickable:hover, #entries li.clickable:focus-visible { border-color: var(--text); }
+
+#sheet {
+  width: min(34rem, 92vw);
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: inherit;
+}
+
+#sheet::backdrop { background: rgb(0 0 0 / 70%); }
+
+#sheet-status { color: var(--muted); }
+
+#sheet dl { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem 1rem; }
+
+#sheet dt { color: var(--muted); }
+
+#sheet dd { margin: 0; }
