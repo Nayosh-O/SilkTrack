@@ -3,7 +3,7 @@
 Application PC (Windows / Steam) qui lit la sauvegarde de *Hollow Knight: Silksong*, en lecture seule,
 et montre la progression du joueur. Dépôt public : `Nayosh-O/SilkTrack`.
 
-État au 30 décembre 2026. Détails dans `README.md`, règles complètes dans `CONVENTIONS.md`.
+État au 31 décembre 2026. Détails dans `README.md`, règles complètes dans `CONVENTIONS.md`.
 
 ## Règles de travail
 
@@ -83,6 +83,7 @@ cargo clippy --all-targets -- -D warnings
 - Tableau de bord : pourcentage du jeu, total par catégorie, filtres, recherche
 - Catégories Reelbugs, Boss et Ennemis (découvert / complété, filtres par zone et DLC)
 - Fiche au clic pour les ennemis et les boss
+- Catégorie Outils : couleurs, nom amélioré, outils hors 100 %, filtres couleur et DLC
 
 ## Problèmes connus
 
@@ -104,7 +105,7 @@ Aucun bug bloquant connu. Limites actuelles des données :
 
 ## Prochaines étapes
 
-1. Catégories restantes : outils, quêtes, améliorations (ordre à choisir)
+1. Catégories restantes : quêtes, améliorations, compétences de soie (ordre à choisir)
 2. Sélection ou glisser-déposer d'un fichier de sauvegarde
 3. Carte interactive des éléments manquants et de leurs prérequis, sur la vraie carte du jeu
 4. Images dans les fiches (reportées, jamais dans le dépôt public)
