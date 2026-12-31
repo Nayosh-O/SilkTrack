@@ -26,6 +26,8 @@ pub struct Entry {
     pub dlc: bool,
     /// Chiffres de la fiche, pour les ennemis et les boss.
     pub stats: Option<Stats>,
+    /// Couleur de l'outil : Rouge, Bleu ou Jaune.
+    pub color: Option<String>,
     /// Faux pour un élément qui ne compte pas dans les 100 % du jeu.
     pub counted: bool,
 }
@@ -101,6 +103,7 @@ struct Enemy {
 struct Tool {
     /// Noms internes dans `Tools` ; l'outil est obtenu dès que l'un d'eux est débloqué.
     ids: Vec<String>,
+    color: String,
     name: String,
     place: Option<String>,
     upgrade: Option<Upgrade>,
@@ -225,6 +228,7 @@ fn tools(save: &Value) -> Vec<Entry> {
                 zones: Vec::new(),
                 dlc: tool.dlc,
                 stats: None,
+                color: Some(tool.color.clone()),
                 counted: tool.counted,
             }
         })
@@ -243,6 +247,7 @@ fn reelbugs(save: &Value) -> Vec<Entry> {
             zones: Vec::new(),
             dlc: false,
             stats: None,
+            color: None,
             counted: true,
         })
         .collect()
@@ -287,6 +292,7 @@ fn bosses(save: &Value) -> Vec<Entry> {
             zones: Vec::new(),
             dlc: false,
             stats: Some(boss_stats(save, boss)),
+            color: None,
             counted: true,
         })
         .collect()
@@ -323,6 +329,7 @@ fn enemies(save: &Value) -> Vec<Entry> {
                 zones: enemy.zones.clone(),
                 dlc: enemy.dlc,
                 stats: Some(ENEMY_STATS.get(&enemy.id).cloned().unwrap_or_default()),
+                color: None,
                 counted: true,
             }
         })

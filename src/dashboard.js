@@ -9,6 +9,7 @@ const dashboardMessage = document.getElementById("dashboard-message");
 const filtersBar = document.getElementById("filters");
 const selects = document.getElementById("selects");
 const zoneSelect = document.getElementById("zone");
+const colorSelect = document.getElementById("color");
 const dlcSelect = document.getElementById("dlc");
 const sheet = document.getElementById("sheet");
 
@@ -56,6 +57,10 @@ function entryItem(entry) {
   );
   item.append(head);
 
+  // Hors journal, la ligne sans libellé donne le lieu.
+  if (!entry.journal && !entry.details.some((d) => !d.label)) {
+    item.append(element("p", "spots", "Lieu inconnu"));
+  }
   for (const { label, text } of entry.details) {
     const line = element("p", "spots");
     if (label) line.append(element("span", "lure", label), " ");
@@ -140,25 +145,34 @@ function renderControls() {
     }),
   );
 
-  // La zone choisie est gardée quand la sauvegarde est relue.
   const zones = [...new Set(entries.flatMap((e) => e.zones))].sort((a, b) =>
     a.localeCompare(b, "fr"),
   );
-  const zone = zones.includes(zoneSelect.value) ? zoneSelect.value : "";
-  zoneSelect.replaceChildren(
-    new Option("Toutes les zones", ""),
-    ...zones.map((name) => new Option(name, name)),
-  );
-  zoneSelect.value = zone;
-  selects.hidden = !journal;
-  if (!journal) {
-    zoneSelect.value = "";
-    dlcSelect.value = "";
-  }
+  fillSelect(zoneSelect, zones, "Toutes les zones");
+  // Les couleurs gardent l'ordre de la liste : rouge, bleu, jaune.
+  const colors = [...new Set(entries.map((e) => e.color).filter(Boolean))];
+  fillSelect(colorSelect, colors, "Toutes les couleurs");
+  dlcSelect.hidden = !entries.some((e) => e.dlc);
+  if (dlcSelect.hidden) dlcSelect.value = "";
+  selects.hidden = zoneSelect.hidden && colorSelect.hidden && dlcSelect.hidden;
 }
 
+// Remplit une liste déroulante, cachée s'il n'y a rien à choisir.
+// Le choix est gardé quand la sauvegarde est relue.
+function fillSelect(select, values, allLabel) {
+  const value = values.includes(select.value) ? select.value : "";
+  select.replaceChildren(
+    new Option(allLabel, ""),
+    ...values.map((name) => new Option(name, name)),
+  );
+  select.value = value;
+  select.hidden = values.length === 0;
+}
+
+// Seuls les éléments qui comptent dans les 100 % du jeu entrent dans le total.
 function countText(category) {
-  const { name, entries } = category;
+  const { name } = category;
+  const entries = category.entries.filter((e) => e.counted);
   const total = entries.length;
   const share = (n) => `${n} / ${total} (${Math.floor((n / total) * 100)}%)`;
   const obtained = entries.filter((e) => e.obtained).length;
@@ -184,6 +198,7 @@ function renderEntries() {
     if (filter === "discovered" && stateOf(entry) !== "discovered") return false;
     if (filter === "completed" && stateOf(entry) !== "completed") return false;
     if (zoneSelect.value && !entry.zones.includes(zoneSelect.value)) return false;
+    if (colorSelect.value && entry.color !== colorSelect.value) return false;
     if (dlcSelect.value && entry.dlc !== (dlcSelect.value === "dlc")) return false;
     const text = [entry.name, ...entry.details.flatMap((d) => [d.label, d.text])];
     return simplify(text.join(" ")).includes(query);
@@ -239,6 +254,7 @@ function closeDashboard() {
 
 searchInput.addEventListener("input", renderEntries);
 zoneSelect.addEventListener("change", renderEntries);
+colorSelect.addEventListener("change", renderEntries);
 dlcSelect.addEventListener("change", renderEntries);
 document.getElementById("sheet-close").addEventListener("click", () => sheet.close());
 document.getElementById("back").addEventListener("click", closeDashboard);
