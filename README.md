@@ -123,7 +123,8 @@ le bouton « Choisir un dossier » permet d'en prendre un autre. Choisir un empl
 - Chiffres des fiches des ennemis : [HollowSilk](https://hollowsilk.gg/silksong/enemies/)
 - Chiffres et récompenses des boss : [HollowSilk](https://hollowsilk.gg/silksong/bosses/)
 - Lieux et leurres des Reelbugs : [HollowSilk](https://hollowsilk.gg/silksong/reelbugs/)
-- Noms internes et couleurs des outils : silksong-completionist
+- Noms internes, couleurs et noms anglais des outils : silksong-completionist
+- Noms anglais et lieux des outils en anglais : [HollowSilk](https://hollowsilk.gg/silksong/tools/)
 - Noms français et lieux des outils : [Millenium](https://www.millenium.org/guide/428177.html)
 - Noms français : [guide DailyGamer](https://dailygamer.com.br/fr/article/hollow-knight-silksong-sea-of-sorrow-fishing-linecaster-guide/)
 

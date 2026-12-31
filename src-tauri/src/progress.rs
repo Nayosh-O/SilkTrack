@@ -526,6 +526,13 @@ mod tests {
     }
 
     #[test]
+    fn names_every_tool_in_english() {
+        for entry in tools(&json!({}), Lang::En) {
+            assert!(!entry.name.ends_with(" *"), "{}", entry.name);
+        }
+    }
+
+    #[test]
     fn gives_each_internal_tool_name_to_one_tool() {
         let mut seen = std::collections::HashSet::new();
         for tool in TOOLS.iter() {

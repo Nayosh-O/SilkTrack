@@ -109,7 +109,8 @@ Aucun bug bloquant connu. Limites actuelles des données :
 - Salvation Invoquée n'existe qu'en mode Âme d'acier : « Manquant » sur une partie normale.
 - Outils : clés jamais vues dans une sauvegarde : `Brolly Spike`, `Quick Sling`, `Deep Pearl`,
   `Curve Claws Upgraded`, `Mosscreep Tool 2`, `WebShot Forge`, `WebShot Architect`, `Shell Satchel`.
-- Outils : 8 sans nom français ni lieu (les 5 du DLC, Longclaw, Needle Phial, Snare Setter).
+- Outils : 8 sans nom ni lieu en français (les 5 du DLC, Longclaw, Needle Phial, Snare Setter) ; lieu
+  de Courbefaux seulement en anglais. Noms et lieux anglais complets (HollowSilk).
 - L'icône de l'application est provisoire.
 
 ## Prochaines étapes
