@@ -26,6 +26,8 @@ pub struct Entry {
     pub dlc: bool,
     /// Chiffres de la fiche, pour les ennemis et les boss.
     pub stats: Option<Stats>,
+    /// Faux pour un élément qui ne compte pas dans les 100 % du jeu.
+    pub counted: bool,
 }
 
 /// Contenu de la fiche d'un ennemi ou d'un boss ; un champ absent n'est pas connu.
@@ -96,6 +98,33 @@ struct Enemy {
 }
 
 #[derive(Deserialize)]
+struct Tool {
+    /// Noms internes dans `Tools` ; l'outil est obtenu dès que l'un d'eux est débloqué.
+    ids: Vec<String>,
+    name: String,
+    place: Option<String>,
+    upgrade: Option<Upgrade>,
+    #[serde(default)]
+    dlc: bool,
+    #[serde(default = "yes")]
+    counted: bool,
+    /// Remarque affichée avec l'outil.
+    note: Option<String>,
+}
+
+/// Version améliorée d'un outil, qui en change le nom.
+#[derive(Deserialize)]
+struct Upgrade {
+    id: String,
+    name: String,
+    place: Option<String>,
+}
+
+fn yes() -> bool {
+    true
+}
+
+#[derive(Deserialize)]
 #[serde(rename_all = "lowercase")]
 enum Rule {
     /// Booléen de `playerData`.
@@ -116,6 +145,10 @@ static BOSSES: LazyLock<Vec<Boss>> = LazyLock::new(|| {
 static ENEMIES: LazyLock<Vec<Enemy>> = LazyLock::new(|| {
     serde_json::from_str(include_str!("../../data/enemies.json"))
         .expect("data/enemies.json invalide")
+});
+
+static TOOLS: LazyLock<Vec<Tool>> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("../../data/tools.json")).expect("data/tools.json invalide")
 });
 
 /// Chiffres des fiches, par nom interne.
@@ -145,7 +178,57 @@ pub fn categories(save: &Value) -> Vec<Category> {
             name: "Ennemis",
             entries: enemies(save),
         },
+        Category {
+            name: "Outils",
+            entries: tools(save),
+        },
     ]
+}
+
+/// Un outil amélioré prend le nom de son amélioration.
+fn tools(save: &Value) -> Vec<Entry> {
+    let unlocked = parse::unlocked_tools(save);
+    TOOLS
+        .iter()
+        .map(|tool| {
+            let upgraded = tool
+                .upgrade
+                .as_ref()
+                .filter(|upgrade| unlocked.contains(upgrade.id.as_str()));
+            let mut details: Vec<Detail> = tool
+                .place
+                .iter()
+                .map(|place| Detail {
+                    label: String::new(),
+                    text: place.clone(),
+                })
+                .collect();
+            if let Some(upgrade) = &tool.upgrade {
+                details.push(Detail {
+                    label: "Amélioration".to_string(),
+                    text: match &upgrade.place {
+                        Some(place) => format!("{} : {place}", upgrade.name),
+                        None => upgrade.name.clone(),
+                    },
+                });
+            }
+            details.extend(tool.note.iter().map(|note| Detail {
+                label: "Note".to_string(),
+                text: note.clone(),
+            }));
+            Entry {
+                name: upgraded.map_or(&tool.name, |upgrade| &upgrade.name).clone(),
+                obtained: upgraded.is_some()
+                    || tool.ids.iter().any(|id| unlocked.contains(id.as_str())),
+                details,
+                journal: None,
+                zones: Vec::new(),
+                dlc: tool.dlc,
+                stats: None,
+                counted: tool.counted,
+            }
+        })
+        .collect()
 }
 
 fn reelbugs(save: &Value) -> Vec<Entry> {
@@ -160,6 +243,7 @@ fn reelbugs(save: &Value) -> Vec<Entry> {
             zones: Vec::new(),
             dlc: false,
             stats: None,
+            counted: true,
         })
         .collect()
 }
@@ -203,6 +287,7 @@ fn bosses(save: &Value) -> Vec<Entry> {
             zones: Vec::new(),
             dlc: false,
             stats: Some(boss_stats(save, boss)),
+            counted: true,
         })
         .collect()
 }
@@ -238,6 +323,7 @@ fn enemies(save: &Value) -> Vec<Entry> {
                 zones: enemy.zones.clone(),
                 dlc: enemy.dlc,
                 stats: Some(ENEMY_STATS.get(&enemy.id).cloned().unwrap_or_default()),
+                counted: true,
             }
         })
         .collect()
@@ -290,6 +376,50 @@ mod tests {
         assert_eq!(BOSS_STATS.len(), BOSSES.len());
         for boss in BOSSES.iter() {
             assert!(BOSS_STATS.contains_key(&boss.name), "{}", boss.name);
+        }
+    }
+
+    fn save_with_tools(names: &[&str]) -> Value {
+        let list: Vec<Value> = names
+            .iter()
+            .map(|name| json!({ "Name": name, "Data": { "IsUnlocked": true } }))
+            .collect();
+        json!({ "playerData": { "Tools": { "savedData": list } } })
+    }
+
+    #[test]
+    fn counts_every_tool_but_the_two_outside_completion() {
+        let list = tools(&json!({}));
+        assert_eq!(list.len(), 58);
+        assert_eq!(list.iter().filter(|e| e.counted).count(), 56);
+    }
+
+    #[test]
+    fn renames_a_tool_once_upgraded() {
+        let list = tools(&save_with_tools(&["Dazzle Bind Upgraded"]));
+        assert_eq!(obtained(&list), ["Mirosserres"]);
+    }
+
+    #[test]
+    fn keeps_the_base_name_without_the_upgrade() {
+        let list = tools(&save_with_tools(&["Dazzle Bind"]));
+        assert_eq!(obtained(&list), ["Mirosserre"]);
+    }
+
+    #[test]
+    fn obtains_a_tool_from_any_of_its_variants() {
+        let list = tools(&save_with_tools(&["WebShot Weaver"]));
+        assert_eq!(obtained(&list), ["Tire-soie"]);
+    }
+
+    #[test]
+    fn gives_each_internal_tool_name_to_one_tool() {
+        let mut seen = std::collections::HashSet::new();
+        for tool in TOOLS.iter() {
+            let upgrade = tool.upgrade.iter().map(|u| &u.id);
+            for id in tool.ids.iter().chain(upgrade) {
+                assert!(seen.insert(id), "{id}");
+            }
         }
     }
 

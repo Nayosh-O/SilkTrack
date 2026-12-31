@@ -52,6 +52,8 @@ src-tauri/src/
 - **Ennemis et boss :** détectés par les compteurs de `playerData.EnemyJournalKillData.list`. Les Grandes
   Volucornes et la Volucorne en Furie partagent un compteur, elles utilisent donc un drapeau.
 - **Reelbugs :** obtenu = pêché, même non déposé.
+- **Outils :** obtenu = `IsUnlocked` dans `playerData.Tools`, même caché (`IsHidden`). Une amélioration
+  (`upgrade`) change le nom affiché. Les outils `"counted": false` ne comptent pas dans les 100 %.
 - **Renommer un boss :** changer son nom dans `bosses.json` et dans `boss_stats.json`.
 
 ## Commandes
@@ -95,6 +97,9 @@ Aucun bug bloquant connu. Limites actuelles des données :
 - Capitaine Sang-Bleu : récompense du second combat inconnue.
 - Le second combat contre Lace n'est pas une entrée séparée.
 - Salvation Invoquée n'existe qu'en mode Âme d'acier : « Manquant » sur une partie normale.
+- Outils : clés jamais vues dans une sauvegarde : `Brolly Spike`, `Quick Sling`, `Deep Pearl`,
+  `Curve Claws Upgraded`, `Mosscreep Tool 2`, `WebShot Forge`, `WebShot Architect`, `Shell Satchel`.
+- Outils : 8 sans nom français ni lieu (les 5 du DLC, Longclaw, Needle Phial, Snare Setter).
 - L'icône de l'application est provisoire.
 
 ## Prochaines étapes
