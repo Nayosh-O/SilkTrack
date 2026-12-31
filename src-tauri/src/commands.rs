@@ -1,5 +1,6 @@
 //! Fonctions appelées par l'interface.
 
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
@@ -7,6 +8,7 @@ use notify::RecommendedWatcher;
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, State};
 
+use crate::i18n::{self, Lang};
 use crate::save::locate::{self, SaveFolder};
 use crate::save::parse::Profile;
 use crate::save::{decode, parse, watch};
@@ -43,20 +45,20 @@ pub struct Folder {
 
 /// Dossiers de sauvegardes trouvés automatiquement.
 #[tauri::command]
-pub async fn detect_folders() -> Vec<Folder> {
+pub async fn detect_folders(lang: Lang) -> Vec<Folder> {
     locate::default_root()
         .map(|root| locate::find_folders(&root))
         .unwrap_or_default()
         .iter()
-        .map(describe_folder)
+        .map(|folder| describe_folder(folder, lang))
         .collect()
 }
 
 /// Dossier choisi par le joueur ; `None` s'il ne contient aucune sauvegarde.
 #[tauri::command]
-pub async fn read_folder(path: PathBuf) -> Option<Folder> {
+pub async fn read_folder(path: PathBuf, lang: Lang) -> Option<Folder> {
     let folder = SaveFolder::read(&path);
-    (!folder.is_empty()).then(|| describe_folder(&folder))
+    (!folder.is_empty()).then(|| describe_folder(&folder, lang))
 }
 
 /// Envoie `save-changed` à l'interface quand une sauvegarde du dossier change.
@@ -77,9 +79,9 @@ pub fn watch_folder(
 
 /// Progression de chaque catégorie dans la sauvegarde d'un emplacement.
 #[tauri::command]
-pub async fn read_progress(file: PathBuf) -> Result<Vec<progress::Category>, String> {
+pub async fn read_progress(file: PathBuf, lang: Lang) -> Result<Vec<progress::Category>, String> {
     let save = decode::decode_file(&file).map_err(|e| e.to_string())?;
-    Ok(progress::categories(&save))
+    Ok(progress::categories(&save, lang))
 }
 
 /// Ferme l'application.
@@ -88,7 +90,7 @@ pub fn quit(app: AppHandle) {
     app.exit(0);
 }
 
-fn describe_folder(folder: &SaveFolder) -> Folder {
+fn describe_folder(folder: &SaveFolder, lang: Lang) -> Folder {
     let name = folder.path.file_name().unwrap_or(folder.path.as_os_str());
     Folder {
         name: name.to_string_lossy().into_owned(),
@@ -96,12 +98,12 @@ fn describe_folder(folder: &SaveFolder) -> Folder {
         slots: folder
             .slots
             .iter()
-            .map(|file| file.as_deref().map(describe_slot))
+            .map(|file| file.as_deref().map(|file| describe_slot(file, lang)))
             .collect(),
     }
 }
 
-fn describe_slot(file: &Path) -> Slot {
+fn describe_slot(file: &Path, lang: Lang) -> Slot {
     let save = match decode::decode_file(file) {
         Ok(save) => save,
         Err(e) => {
@@ -112,7 +114,7 @@ fn describe_slot(file: &Path) -> Slot {
     };
     match parse::parse_profile(&save) {
         Ok(profile) => {
-            let place = zones::place_name(profile.map_zone, profile.extra_rest_zone);
+            let place = zones::place_name(profile.map_zone, profile.extra_rest_zone, lang);
             Slot::Ok {
                 profile,
                 place,
@@ -123,4 +125,16 @@ fn describe_slot(file: &Path) -> Slot {
             message: e.to_string(),
         },
     }
+}
+
+/// Textes de l'interface dans une langue.
+#[tauri::command]
+pub fn ui_texts(lang: Lang) -> HashMap<String, String> {
+    i18n::ui_texts(lang)
+}
+
+/// Langues disponibles et avancement de leur traduction.
+#[tauri::command]
+pub fn languages() -> Vec<i18n::Language> {
+    i18n::languages(progress::texts())
 }

@@ -42,6 +42,13 @@ Exemple : `feat(save): décodage des sauvegardes .dat`
 - La sauvegarde n'est jamais ouverte en écriture.
 - Pas de clé de sauvegarde inventée : chaque clé utilisée est vérifiée sur une vraie sauvegarde.
 
+## Données
+
+- Un texte affiché s'écrit `"texte"` (français seul) ou `{"fr": "...", "en": "..."}`.
+- Une langue absente veut dire « pas encore traduit » ; un texte qui finit par ` *` n'est pas vérifié.
+- Un nom de zone s'écrit une seule fois, dans `data/places.json` ; les autres fichiers y renvoient par ce nom.
+- Les textes de l'interface sont dans `data/ui.json`, toujours dans les deux langues.
+
 ## Tests
 
 - Tests unitaires dans le fichier testé (`#[cfg(test)]`), lancés avec `cargo test`.
