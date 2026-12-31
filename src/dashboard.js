@@ -13,12 +13,17 @@ const colorSelect = document.getElementById("color");
 const dlcSelect = document.getElementById("dlc");
 const sheet = document.getElementById("sheet");
 
-const FILTERS = [["all", "Tout"], ["obtained", "Obtenu"], ["missing", "Manquant uniquement"]];
+// Filtres et clé de leur texte dans data/ui.json.
+const FILTERS = [
+  ["all", "filter.all"],
+  ["obtained", "filter.obtained"],
+  ["missing", "filter.missing_only"],
+];
 const JOURNAL_FILTERS = [
-  ["all", "Tout"],
-  ["discovered", "Découvert"],
-  ["completed", "Complété"],
-  ["missing", "Pas trouvé"],
+  ["all", "filter.all"],
+  ["discovered", "filter.discovered"],
+  ["completed", "filter.completed"],
+  ["missing", "filter.not_found"],
 ];
 
 let categories = [];
@@ -39,13 +44,13 @@ function stateOf(entry) {
 
 function statusText(entry) {
   const state = stateOf(entry);
-  if (state === "completed") return "Complété";
-  if (state === "obtained") return "Obtenu";
+  if (state === "completed") return t("status.completed");
+  if (state === "obtained") return t("status.obtained");
   if (state === "discovered") {
     const { kills, required } = entry.journal;
-    return required ? `Découvert ${kills} / ${required}` : "Découvert";
+    return required ? t("status.discovered_count", kills, required) : t("status.discovered");
   }
-  return entry.journal ? "Pas trouvé" : "Manquant";
+  return entry.journal ? t("status.not_found") : t("status.missing");
 }
 
 function entryItem(entry) {
@@ -59,7 +64,7 @@ function entryItem(entry) {
 
   // Hors journal, la ligne sans libellé donne le lieu.
   if (!entry.journal && !entry.details.some((d) => !d.label)) {
-    item.append(element("p", "spots", "Lieu inconnu"));
+    item.append(element("p", "spots", t("place.unknown")));
   }
   for (const { label, text } of entry.details) {
     const line = element("p", "spots");
@@ -86,20 +91,20 @@ function fillSheet(entry) {
   const { required, kills } = journal ?? stats;
   const rows = [
     journal
-      ? ["Zones", entry.zones.join(", ")]
-      : ["Lieu", entry.details.map((d) => d.text).join(", ")],
-    ["Victoires requises", required],
-    ["Victoires", kills],
-    ["PV", stats.hp],
-    ["PV en version filée noire", stats.hp_black],
-    ["Dégâts par coup", stats.damage],
-    ["Coups pour tuer (de la première à la dernière aiguille)", stats.hits],
-    journal ? ["Butin", stats.drops] : ["Récompense", stats.reward],
+      ? [t("sheet.zones"), entry.zones.join(", ")]
+      : [t("sheet.place"), entry.details.map((d) => d.text).join(", ")],
+    [t("sheet.required"), required],
+    [t("sheet.kills"), kills],
+    [t("sheet.hp"), stats.hp],
+    [t("sheet.hp_black"), stats.hp_black],
+    [t("sheet.damage"), stats.damage],
+    [t("sheet.hits"), stats.hits],
+    journal ? [t("sheet.drops"), stats.drops] : [t("sheet.reward"), stats.reward],
   ];
   document.getElementById("sheet-rows").replaceChildren(
     ...rows.flatMap(([label, value]) => [
       element("dt", "", label),
-      element("dd", "", value === null || value === "" ? "Inconnu" : String(value)),
+      element("dd", "", value === null || value === "" ? t("unknown") : String(value)),
     ]),
   );
 }
@@ -132,8 +137,8 @@ function renderControls() {
   const entries = categories[current]?.entries ?? [];
   const journal = entries.some((e) => e.journal);
   filtersBar.replaceChildren(
-    ...(journal ? JOURNAL_FILTERS : FILTERS).map(([value, label]) => {
-      const button = element("button", "", label);
+    ...(journal ? JOURNAL_FILTERS : FILTERS).map(([value, key]) => {
+      const button = element("button", "", t(key));
       button.type = "button";
       button.setAttribute("aria-pressed", String(value === filter));
       button.addEventListener("click", () => {
@@ -148,10 +153,10 @@ function renderControls() {
   const zones = [...new Set(entries.flatMap((e) => e.zones))].sort((a, b) =>
     a.localeCompare(b, "fr"),
   );
-  fillSelect(zoneSelect, zones, "Toutes les zones");
+  fillSelect(zoneSelect, zones, t("zone.all"));
   // Les couleurs gardent l'ordre de la liste : rouge, bleu, jaune.
   const colors = [...new Set(entries.map((e) => e.color).filter(Boolean))];
-  fillSelect(colorSelect, colors, "Toutes les couleurs");
+  fillSelect(colorSelect, colors, t("color.all"));
   dlcSelect.hidden = !entries.some((e) => e.dlc);
   if (dlcSelect.hidden) dlcSelect.value = "";
   selects.hidden = zoneSelect.hidden && colorSelect.hidden && dlcSelect.hidden;
@@ -178,7 +183,7 @@ function countText(category) {
   const obtained = entries.filter((e) => e.obtained).length;
   if (!entries.some((e) => e.journal)) return `${name} ${share(obtained)}`;
   const completed = entries.filter((e) => e.journal.completed).length;
-  return `Découverts ${share(obtained)} · Complétés ${share(completed)}`;
+  return t("count.discovered_completed", share(obtained), share(completed));
 }
 
 function renderEntries() {
@@ -215,9 +220,9 @@ async function updateDashboard(slot) {
     return;
   }
   document.getElementById("game-completion").textContent =
-    `Complétion du jeu : ${Math.floor(slot.profile.completion)}%`;
+    t("game_completion", Math.floor(slot.profile.completion));
   try {
-    categories = await invoke("read_progress", { file: slot.file });
+    categories = await invoke("read_progress", { file: slot.file, lang });
   } catch (error) {
     categories = [];
     dashboardMessage.textContent = error;

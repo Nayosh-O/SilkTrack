@@ -7,34 +7,37 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <button type="button" id="quit">Quitter</button>
+  <div id="topbar">
+    <select id="language" data-i18n-label="language"></select>
+    <button type="button" id="quit" data-i18n="quit">Quitter</button>
+  </div>
   <main id="selection">
-    <h1>Sélectionner un profil</h1>
+    <h1 data-i18n="selection.title">Sélectionner un profil</h1>
     <nav id="folders" hidden></nav>
     <p id="message" hidden></p>
     <ol id="slots"></ol>
     <div class="actions">
-      <button type="button" id="refresh">Actualiser</button>
-      <button type="button" id="choose">Choisir un dossier</button>
+      <button type="button" id="refresh" data-i18n="refresh">Actualiser</button>
+      <button type="button" id="choose" data-i18n="choose_folder">Choisir un dossier</button>
     </div>
   </main>
   <main id="dashboard" hidden>
-    <button type="button" id="back">Retour</button>
-    <h1>Progression</h1>
+    <button type="button" id="back" data-i18n="back">Retour</button>
+    <h1 data-i18n="progress.title">Progression</h1>
     <p id="game-completion"></p>
     <nav id="categories"></nav>
     <h2 id="category-count"></h2>
     <div class="actions" id="filters"></div>
     <div class="actions" id="selects" hidden>
-      <select id="zone" aria-label="Zone"></select>
-      <select id="color" aria-label="Couleur"></select>
-      <select id="dlc" aria-label="DLC">
-        <option value="">Jeu de base et DLC</option>
-        <option value="base">Jeu de base</option>
-        <option value="dlc">DLC</option>
+      <select id="zone" aria-label="Zone" data-i18n-label="filter.zone"></select>
+      <select id="color" aria-label="Couleur" data-i18n-label="filter.color"></select>
+      <select id="dlc" aria-label="DLC" data-i18n-label="filter.dlc">
+        <option value="" data-i18n="dlc.all">Jeu de base et DLC</option>
+        <option value="base" data-i18n="dlc.base">Jeu de base</option>
+        <option value="dlc" data-i18n="dlc.dlc">DLC</option>
       </select>
     </div>
-    <input type="search" id="search" placeholder="Rechercher" aria-label="Rechercher">
+    <input type="search" id="search" placeholder="Rechercher" aria-label="Rechercher" data-i18n-placeholder="search" data-i18n-label="search">
     <p id="dashboard-message" hidden></p>
     <ul id="entries"></ul>
   </main>
@@ -43,9 +46,10 @@
     <p id="sheet-status"></p>
     <dl id="sheet-rows"></dl>
     <div class="actions">
-      <button type="button" id="sheet-close">Fermer</button>
+      <button type="button" id="sheet-close" data-i18n="close">Fermer</button>
     </div>
   </dialog>
+  <script src="i18n.js"></script>
   <script src="dashboard.js"></script>
   <script src="slots.js"></script>
 </body>

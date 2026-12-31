@@ -29,6 +29,7 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
 | Progression globale (valeur du jeu) et par catégorie | ⏳ En cours (Reelbugs, boss, ennemis, outils) |
 | Listes obtenu / manquant, filtres et recherche | ⏳ En cours (Reelbugs, boss, ennemis, outils) |
 | Fiche détaillée des ennemis et des boss | ✅ En place |
+| Interface en français ou en anglais, avec l'avancement de chaque traduction | ⏳ En cours (interface traduite, données en français) |
 | Carte interactive des éléments manquants et de leurs prérequis | ⏳ Prévu |
 
 ## Stack technique
@@ -52,12 +53,15 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
 │   ├── enemies.json         # les 217 ennemis : victoires requises et zones
 │   ├── boss_stats.json      # chiffres des fiches des boss
 │   ├── enemy_stats.json     # chiffres des fiches des ennemis
+│   ├── places.json          # noms des lieux, en français et en anglais
 │   ├── reelbugs.json        # les 60 Reelbugs, leurs lieux et leurres
 │   ├── tools.json           # les 58 outils : couleur, lieu, détection
-│   └── zones.json           # nom de chaque lieu (clé : mapZone/extraRestZone)
+│   ├── ui.json              # textes de l'interface, en français et en anglais
+│   └── zones.json           # lieu de chaque zone (clé : mapZone/extraRestZone)
 ├── src                      # interface
 │   ├── index.html
 │   ├── style.css
+│   ├── i18n.js              # choix de la langue
 │   ├── slots.js             # écran de sélection d'un emplacement
 │   └── dashboard.js         # tableau de bord de progression
 └── src-tauri
@@ -70,7 +74,8 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
     └── src
         ├── main.rs          # lance l'application
         ├── commands.rs      # fonctions appelées par l'interface
-        ├── zones.rs         # lit data/zones.json
+        ├── i18n.rs          # langues, traductions et leur avancement
+        ├── zones.rs         # lieu de la sauvegarde
         ├── progress.rs      # catégories du tableau de bord
         └── save
             ├── mod.rs

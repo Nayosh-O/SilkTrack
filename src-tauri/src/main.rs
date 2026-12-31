@@ -2,6 +2,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod commands;
+mod i18n;
 mod progress;
 mod save;
 mod zones;
@@ -15,6 +16,8 @@ fn main() {
             commands::read_folder,
             commands::watch_folder,
             commands::read_progress,
+            commands::ui_texts,
+            commands::languages,
             commands::quit
         ])
         .run(tauri::generate_context!())

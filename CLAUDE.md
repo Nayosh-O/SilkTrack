@@ -3,7 +3,7 @@
 Application PC (Windows / Steam) qui lit la sauvegarde de *Hollow Knight: Silksong*, en lecture seule,
 et montre la progression du joueur. Dépôt public : `Nayosh-O/SilkTrack`.
 
-État au 30 décembre 2026. Détails dans `README.md`, règles complètes dans `CONVENTIONS.md`.
+État au 31 décembre 2026. Détails dans `README.md`, règles complètes dans `CONVENTIONS.md`.
 
 ## Règles de travail
 
@@ -11,7 +11,8 @@ et montre la progression du joueur. Dépôt public : `Nayosh-O/SilkTrack`.
 - Avancer étape par étape. S'il manque une information, la demander.
 - Ne jamais ouvrir une sauvegarde en écriture.
 - Ne jamais inventer une clé de sauvegarde : la vérifier sur une vraie sauvegarde.
-- Un nom pas encore en français ou pas vérifié porte un astérisque (`Hook Hermit *`).
+- Un texte s'écrit `"texte"` (français seul) ou `{"fr": "...", "en": "..."}`. Une langue absente n'est pas
+  traduite ; un texte pas vérifié finit par ` *` (`Hook Hermit *`).
 - Une donnée sans source fiable reste absente du JSON : l'interface affiche « Inconnu ».
 - Ne jamais versionner les sauvegardes, l'image de la carte ou les sprites du jeu.
 
@@ -27,19 +28,23 @@ et montre la progression du joueur. Dépôt public : `Nayosh-O/SilkTrack`.
 ```
 data/                   données du jeu
   bosses.json           49 boss : nom, lieu, règles de détection
-  boss_stats.json       fiches des boss (clé : nom affiché)
+  boss_stats.json       fiches des boss (clé : nom français du boss)
   enemies.json          217 ennemis : id interne, victoires requises, zones, DLC
   enemy_stats.json      fiches des ennemis (clé : id interne)
+  places.json           noms des lieux, dans chaque langue
   reelbugs.json         60 Reelbugs : lieux et leurres
   tools.json            58 outils : identifiants internes, couleur, lieu, DLC
-  zones.json            noms des lieux (clé : mapZone/extraRestZone)
+  ui.json               textes de l'interface, dans chaque langue
+  zones.json            lieu de la sauvegarde (clé : mapZone/extraRestZone, valeur : nom de places.json)
 src/                    interface
+  i18n.js               liste des langues, textes de l'interface (t)
   slots.js              écran des 4 emplacements
   dashboard.js          catégories, filtres, recherche, fiches
 src-tauri/src/
   commands.rs           commandes appelées par l'interface
+  i18n.rs               langues, textes {fr, en}, lieux, pourcentage de traduction
   progress.rs           construit les catégories à partir de data/ et de la sauvegarde
-  zones.rs              lit zones.json
+  zones.rs              lieu de la sauvegarde, d'après zones.json
   save/decode.rs        .dat vers JSON
   save/locate.rs        trouve les dossiers et les emplacements
   save/parse.rs         lit les valeurs (profil, drapeaux, victoires)
@@ -47,14 +52,18 @@ src-tauri/src/
 ```
 
 - **Flux :** `.dat` → `decode` → `parse` → `progress` → commande `read_progress` → `dashboard.js`.
-- **Commandes :** `detect_folders`, `read_folder`, `watch_folder`, `read_progress`, `quit`.
+- **Commandes :** `detect_folders`, `read_folder`, `watch_folder`, `read_progress`, `ui_texts`, `languages`,
+  `quit`. Toutes celles qui renvoient du texte reçoivent la langue (`lang` : `fr` ou `en`).
+- **Langues :** un texte manquant s'affiche dans l'autre langue avec ` *`. Le pourcentage de chaque langue
+  compte les textes distincts traduits et vérifiés (les textes sans lettre ne comptent pas) ; il est caché à
+  100 %. Anglais par défaut ; la langue choisie est gardée dans `localStorage`.
 - **Actualisation :** `watch.rs` détecte une sauvegarde, l'événement `save-changed` relance la lecture.
 - **Ennemis et boss :** détectés par les compteurs de `playerData.EnemyJournalKillData.list`. Les Grandes
   Volucornes et la Volucorne en Furie partagent un compteur, elles utilisent donc un drapeau.
 - **Reelbugs :** obtenu = pêché, même non déposé.
 - **Outils :** obtenu = `IsUnlocked` dans `playerData.Tools`, même caché (`IsHidden`). Une amélioration
   (`upgrade`) change le nom affiché. Les outils `"counted": false` ne comptent pas dans les 100 %.
-- **Renommer un boss :** changer son nom dans `bosses.json` et dans `boss_stats.json`.
+- **Renommer un boss :** changer son nom dans `bosses.json` et dans `boss_stats.json` (clé : nom français).
 
 ## Commandes
 
@@ -83,6 +92,7 @@ cargo clippy --all-targets -- -D warnings
 - Tableau de bord : pourcentage du jeu, total par catégorie, filtres, recherche
 - Catégories Reelbugs, Boss et Ennemis (découvert / complété, filtres par zone et DLC)
 - Fiche au clic pour les ennemis et les boss
+- Catégorie Outils : couleurs, nom amélioré, outils hors 100 %, filtres couleur et DLC
 
 ## Problèmes connus
 
@@ -104,7 +114,7 @@ Aucun bug bloquant connu. Limites actuelles des données :
 
 ## Prochaines étapes
 
-1. Catégories restantes : outils, quêtes, améliorations (ordre à choisir)
+1. Catégories restantes : quêtes, améliorations, compétences de soie (ordre à choisir)
 2. Sélection ou glisser-déposer d'un fichier de sauvegarde
 3. Carte interactive des éléments manquants et de leurs prérequis, sur la vraie carte du jeu
 4. Images dans les fiches (reportées, jamais dans le dépôt public)

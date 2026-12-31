@@ -1,6 +1,5 @@
 // Écran de sélection d'un emplacement de sauvegarde.
 
-const { invoke } = window.__TAURI__.core;
 const { open } = window.__TAURI__.dialog;
 const { listen } = window.__TAURI__.event;
 
@@ -33,14 +32,14 @@ function profileContent(profile, place) {
   const stats = element("span", "stats");
 
   const masks = element("span", "masks");
-  masks.setAttribute("aria-label", `${profile.max_health} masques`);
+  masks.setAttribute("aria-label", t("slot.masks", profile.max_health));
   for (let i = 0; i < profile.max_health; i++) masks.append(element("i"));
 
   const resources = element("span", "resources");
   resources.append(
-    element("span", "silk", `Soie ${profile.silk_max}`),
-    element("span", "rosaries", `${profile.rosaries} rosaires`),
-    element("span", "shards", `${profile.shell_shards} éclats`),
+    element("span", "silk", t("slot.silk", profile.silk_max)),
+    element("span", "rosaries", t("slot.rosaries", profile.rosaries)),
+    element("span", "shards", t("slot.shards", profile.shell_shards)),
   );
   stats.append(masks, resources);
 
@@ -61,7 +60,7 @@ function slotCard(slot, number) {
   if (slot === null) {
     card.classList.add("empty");
     card.disabled = true;
-    card.append(element("span", "label", "Nouvelle partie"));
+    card.append(element("span", "label", t("slot.new_game")));
   } else if (slot.status === "error") {
     card.disabled = true;
     card.append(element("span", "label", slot.message));
@@ -96,11 +95,11 @@ async function refresh() {
     await start();
     return;
   }
-  const folder = await invoke("read_folder", { path: currentPath });
+  const folder = await invoke("read_folder", { path: currentPath, lang });
   if (folder === null) {
     slotsList.replaceChildren();
     updateDashboard(null);
-    showMessage("Aucune sauvegarde dans ce dossier");
+    showMessage(t("message.no_save_here"));
   } else {
     showSlots(folder);
   }
@@ -117,13 +116,13 @@ async function showFolder(path) {
     watched = false;
   }
   await refresh();
-  if (!watched) showMessage("Actualisation automatique indisponible");
+  if (!watched) showMessage(t("message.no_watch"));
 }
 
 // Boutons de choix, seulement si plusieurs dossiers Steam ont des sauvegardes.
 function showFolders(folders) {
   const buttons = folders.map((folder) => {
-    const button = element("button", "folder", `Dossier ${folder.name}`);
+    const button = element("button", "folder", t("folder", folder.name));
     button.type = "button";
     button.title = folder.path;
     button.addEventListener("click", () => {
@@ -143,8 +142,8 @@ async function chooseFolder() {
   const path = await open({ directory: true });
   if (path === null) return;
 
-  if ((await invoke("read_folder", { path })) === null) {
-    showMessage("Aucune sauvegarde dans ce dossier");
+  if ((await invoke("read_folder", { path, lang })) === null) {
+    showMessage(t("message.no_save_here"));
     return;
   }
   foldersNav.hidden = true;
@@ -152,9 +151,9 @@ async function chooseFolder() {
 }
 
 async function start() {
-  const folders = await invoke("detect_folders");
+  const folders = await invoke("detect_folders", { lang });
   if (folders.length === 0) {
-    showMessage("Aucune sauvegarde trouvée");
+    showMessage(t("message.no_save_found"));
   } else if (folders.length === 1) {
     await showFolder(folders[0].path);
   } else {
@@ -167,4 +166,4 @@ document.getElementById("choose").addEventListener("click", chooseFolder);
 document.getElementById("quit").addEventListener("click", () => invoke("quit"));
 document.getElementById("refresh").addEventListener("click", refresh);
 listen("save-changed", refresh);
-start();
+loadLanguage().then(start);
