@@ -31,6 +31,7 @@ data/                   données du jeu
   enemies.json          217 ennemis : id interne, victoires requises, zones, DLC
   enemy_stats.json      fiches des ennemis (clé : id interne)
   reelbugs.json         60 Reelbugs : lieux et leurres
+  tools.json            58 outils : identifiants internes, couleur, lieu, DLC
   zones.json            noms des lieux (clé : mapZone/extraRestZone)
 src/                    interface
   slots.js              écran des 4 emplacements
