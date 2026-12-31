@@ -122,6 +122,7 @@ le bouton « Choisir un dossier » permet d'en prendre un autre. Choisir un empl
 - Noms français et zones des ennemis : [Millenium](https://www.millenium.org/guide/428140.html)
 - Chiffres des fiches des ennemis : [HollowSilk](https://hollowsilk.gg/silksong/enemies/)
 - Chiffres et récompenses des boss : [HollowSilk](https://hollowsilk.gg/silksong/bosses/)
+- Noms et lieux anglais des boss : [HollowSilk](https://hollowsilk.gg/silksong/bosses/) (Craggler : page des ennemis), silksong-completionist
 - Lieux et leurres des Reelbugs : [HollowSilk](https://hollowsilk.gg/silksong/reelbugs/)
 - Noms internes, couleurs et noms anglais des outils : silksong-completionist
 - Noms anglais et lieux des outils en anglais : [HollowSilk](https://hollowsilk.gg/silksong/tools/)

@@ -467,6 +467,13 @@ mod tests {
     }
 
     #[test]
+    fn names_every_boss_in_english() {
+        for entry in bosses(&json!({}), Lang::En) {
+            assert!(!entry.name.ends_with(" *"), "{}", entry.name);
+        }
+    }
+
+    #[test]
     fn every_sheet_belongs_to_an_enemy() {
         for id in ENEMY_STATS.keys() {
             assert!(ENEMIES.iter().any(|e| &e.id == id), "{id}");
