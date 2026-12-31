@@ -63,6 +63,18 @@ pub fn caught_names(save: &Value) -> HashSet<&str> {
         .collect()
 }
 
+/// Noms internes des outils débloqués (`Tools`), y compris les compétences de soie.
+/// Un outil caché (`IsHidden`) reste débloqué : c'est le cas d'un outil remplacé par son amélioration.
+pub fn unlocked_tools(save: &Value) -> HashSet<&str> {
+    save["playerData"]["Tools"]["savedData"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|tool| tool["Data"]["IsUnlocked"].as_bool() == Some(true))
+        .filter_map(|tool| tool["Name"].as_str())
+        .collect()
+}
+
 /// Booléen de `playerData` ; faux s'il est absent.
 pub fn flag(save: &Value, key: &str) -> bool {
     save["playerData"][key].as_bool().unwrap_or(false)
@@ -115,6 +127,19 @@ mod tests {
             "ReelbugsDeposited": { "savedData": [{ "Name": "B" }, { "Name": "A" }] }
         }});
         assert_eq!(caught_names(&save), HashSet::from(["A", "B"]));
+    }
+
+    #[test]
+    fn keeps_only_unlocked_tools() {
+        let save = json!({ "playerData": { "Tools": { "savedData": [
+            { "Name": "Compass", "Data": { "IsUnlocked": true, "IsHidden": false } },
+            { "Name": "Dazzle Bind", "Data": { "IsUnlocked": true, "IsHidden": true } },
+            { "Name": "Tack", "Data": { "IsUnlocked": false, "IsHidden": false } }
+        ]}}});
+        assert_eq!(
+            unlocked_tools(&save),
+            HashSet::from(["Compass", "Dazzle Bind"])
+        );
     }
 
     #[test]

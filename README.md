@@ -3,8 +3,8 @@
 Application PC (Windows / Steam) pour les joueurs de *Hollow Knight: Silksong* : elle lit la sauvegarde
 du jeu pour montrer où on en est dans sa progression.
 
-> ⚠️ Projet en cours de développement : le tableau de bord suit pour l'instant les Reelbugs, les boss et les
-> ennemis. Les autres catégories et la carte interactive sont à venir.
+> ⚠️ Projet en cours de développement : le tableau de bord suit pour l'instant les Reelbugs, les boss, les
+> ennemis et les outils. Les autres catégories et la carte interactive sont à venir.
 
 **Contenu :**
 
@@ -26,8 +26,8 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
 | Écran de sélection des 4 emplacements, avec choix du dossier | ✅ En place |
 | Sélection ou glisser-déposer manuel d'un fichier | ⏳ Prévu |
 | Actualisation automatique quand le jeu sauvegarde, ou par bouton | ✅ En place |
-| Progression globale (valeur du jeu) et par catégorie | ⏳ En cours (Reelbugs, boss, ennemis) |
-| Listes obtenu / manquant, filtres et recherche | ⏳ En cours (Reelbugs, boss, ennemis) |
+| Progression globale (valeur du jeu) et par catégorie | ⏳ En cours (Reelbugs, boss, ennemis, outils) |
+| Listes obtenu / manquant, filtres et recherche | ⏳ En cours (Reelbugs, boss, ennemis, outils) |
 | Fiche détaillée des ennemis et des boss | ✅ En place |
 | Carte interactive des éléments manquants et de leurs prérequis | ⏳ Prévu |
 
@@ -53,6 +53,7 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
 │   ├── boss_stats.json      # chiffres des fiches des boss
 │   ├── enemy_stats.json     # chiffres des fiches des ennemis
 │   ├── reelbugs.json        # les 60 Reelbugs, leurs lieux et leurres
+│   ├── tools.json           # les 58 outils : couleur, lieu, détection
 │   └── zones.json           # nom de chaque lieu (clé : mapZone/extraRestZone)
 ├── src                      # interface
 │   ├── index.html
@@ -117,6 +118,8 @@ le bouton « Choisir un dossier » permet d'en prendre un autre. Choisir un empl
 - Chiffres des fiches des ennemis : [HollowSilk](https://hollowsilk.gg/silksong/enemies/)
 - Chiffres et récompenses des boss : [HollowSilk](https://hollowsilk.gg/silksong/bosses/)
 - Lieux et leurres des Reelbugs : [HollowSilk](https://hollowsilk.gg/silksong/reelbugs/)
+- Noms internes et couleurs des outils : silksong-completionist
+- Noms français et lieux des outils : [Millenium](https://www.millenium.org/guide/428177.html)
 - Noms français : [guide DailyGamer](https://dailygamer.com.br/fr/article/hollow-knight-silksong-sea-of-sorrow-fishing-linecaster-guide/)
 
 ## Sauvegardes
