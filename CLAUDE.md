@@ -101,7 +101,7 @@ Aucun bug bloquant connu. Limites actuelles des données :
 - 6 ennemis sans chiffres : Feu Follet, Bouefrasse, Fouisseur des Sables, Tentacules du Néant,
   Spore Salin, Flinnskipper.
 - 4 ennemis sans zone : Tentacules du Néant, Masse du Néant, Ombrelisse, Flinnskipper.
-- Noms à traduire ou à vérifier : 20 ennemis du DLC, des objets (butins, récompenses) et quelques lieux.
+- Noms français à trouver : 20 ennemis du DLC, des objets (butins, récompenses) et quelques lieux.
 - PV en version filée noire souvent inconnus.
 - Plasmidia : coups pour tuer et victoires requises inconnus.
 - Capitaine Sang-Bleu : récompense du second combat inconnue.
