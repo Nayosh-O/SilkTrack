@@ -115,7 +115,7 @@ le bouton « Choisir un dossier » permet d'en prendre un autre. Choisir un empl
 - Détection des boss : silksong-completionist
 - Noms et lieux des boss : [EtalonGame](https://etalongame.com/fr/hollow-knight-silksong-all-bosses/),
   [wiki français](https://fr.hollowknight.wiki/w/Boss_(Silksong))
-- Noms internes des ennemis : silksong-completionist
+- Noms internes et noms anglais des ennemis : silksong-completionist, [HollowSilk](https://hollowsilk.gg/silksong/enemies/) (DLC)
 - Victoires requises par ennemi : [Game8](https://game8.co/games/Hollow-Knight-Silksong/archives/549751),
   [ShowGamer](https://showgamer.com/en/guides/9432-vse-novye-vragi-v-hollow-knight-silksong-sea-of-sorrow-gde-nayti) (DLC),
   [HollowSilk](https://hollowsilk.gg/silksong/enemies/)
