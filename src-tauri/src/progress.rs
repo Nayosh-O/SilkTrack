@@ -481,6 +481,16 @@ mod tests {
     }
 
     #[test]
+    fn names_every_reelbug_and_lure_in_english() {
+        for entry in reelbugs(&json!({}), Lang::En) {
+            assert!(!entry.name.ends_with(" *"), "{}", entry.name);
+            for detail in entry.details {
+                assert!(!detail.label.ends_with(" *"), "{}", detail.label);
+            }
+        }
+    }
+
+    #[test]
     fn every_sheet_belongs_to_an_enemy() {
         for id in ENEMY_STATS.keys() {
             assert!(ENEMIES.iter().any(|e| &e.id == id), "{id}");

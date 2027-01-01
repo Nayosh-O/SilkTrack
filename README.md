@@ -111,7 +111,7 @@ le bouton « Choisir un dossier » permet d'en prendre un autre. Choisir un empl
 
 ## Sources des données
 
-- Noms internes des Reelbugs : [silksong-completionist](https://github.com/Br3zzly/silksong-completionist) (licence MIT)
+- Noms internes et noms anglais des Reelbugs : [silksong-completionist](https://github.com/Br3zzly/silksong-completionist) (licence MIT), vérifiés sur [HollowSilk](https://hollowsilk.gg/silksong/reelbugs/)
 - Détection des boss : silksong-completionist
 - Noms et lieux des boss : [EtalonGame](https://etalongame.com/fr/hollow-knight-silksong-all-bosses/),
   [wiki français](https://fr.hollowknight.wiki/w/Boss_(Silksong))
@@ -127,7 +127,7 @@ le bouton « Choisir un dossier » permet d'en prendre un autre. Choisir un empl
 - Noms internes, couleurs et noms anglais des outils : silksong-completionist
 - Noms anglais et lieux des outils en anglais : [HollowSilk](https://hollowsilk.gg/silksong/tools/)
 - Noms français et lieux des outils : [Millenium](https://www.millenium.org/guide/428177.html)
-- Noms français : [guide DailyGamer](https://dailygamer.com.br/fr/article/hollow-knight-silksong-sea-of-sorrow-fishing-linecaster-guide/)
+- Noms français des Reelbugs et des leurres : [guide DailyGamer](https://dailygamer.com.br/fr/article/hollow-knight-silksong-sea-of-sorrow-fishing-linecaster-guide/)
 
 ## Sauvegardes
 
