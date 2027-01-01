@@ -101,7 +101,10 @@ Aucun bug bloquant connu. Limites actuelles des données :
 - 6 ennemis sans chiffres : Feu Follet, Bouefrasse, Fouisseur des Sables, Tentacules du Néant,
   Spore Salin, Flinnskipper.
 - 4 ennemis sans zone : Tentacules du Néant, Masse du Néant, Ombrelisse, Flinnskipper.
-- Noms français à trouver : 20 ennemis du DLC, des objets (butins, récompenses) et quelques lieux.
+- Noms français à trouver : 20 ennemis du DLC, des objets (butins, récompenses) et 3 lieux (Blueblood Armada,
+  Chapel of the Seafarer, Hatchery Rock).
+- Lieux sans nom anglais fiable (10) : Conduits de la Citadelle, Fonds Marins, Gamorga Tempête Maudite, La Coque
+  Salée, Les Brumes, Radeau du Ligneur, Sentier du Chasseur, Surface, Terres Verdoyantes, Village sans nom.
 - PV en version filée noire souvent inconnus.
 - Plasmidia : coups pour tuer et victoires requises inconnus.
 - Capitaine Sang-Bleu : récompense du second combat inconnue.
