@@ -128,6 +128,7 @@ le bouton « Choisir un dossier » permet d'en prendre un autre. Choisir un empl
 - Noms anglais et lieux des outils en anglais : [HollowSilk](https://hollowsilk.gg/silksong/tools/)
 - Noms français et lieux des outils : [Millenium](https://www.millenium.org/guide/428177.html)
 - Noms français des Reelbugs et des leurres : [guide DailyGamer](https://dailygamer.com.br/fr/article/hollow-knight-silksong-sea-of-sorrow-fishing-linecaster-guide/)
+- Noms anglais des lieux : guides DailyGamer publiés en français et en anglais ([pêche](https://dailygamer.com.br/en/article/hollow-knight-silksong-sea-of-sorrow-fishing-linecaster-guide/), [acte 3](https://dailygamer.com.br/en/article/hollow-knight-silksong-how-to-unlock-act-3/), [clés simples](https://dailygamer.com.br/en/article/hollow-knight-silksong-simple-keys-locations-doors/)), lieux des boss (Les Abysses, Tour Corallienne)
 
 ## Sauvegardes
 
