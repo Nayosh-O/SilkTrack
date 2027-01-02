@@ -62,8 +62,10 @@ function entryItem(entry) {
   );
   item.append(head);
 
-  // Hors journal, la ligne sans libellé donne le lieu.
-  if (!entry.journal && !entry.details.some((d) => !d.label)) {
+  // Outils (couleur) et boss (fiche) : la ligne sans libellé donne le lieu.
+  // Les lignes d'un Reelbug ont toutes un libellé, le leurre, suivi de ses lieux.
+  const placed = entry.color || entry.stats;
+  if (!entry.journal && placed && !entry.details.some((d) => !d.label)) {
     item.append(element("p", "spots", t("place.unknown")));
   }
   for (const { label, text } of entry.details) {
