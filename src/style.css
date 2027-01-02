@@ -232,7 +232,7 @@ select {
 
 .check { display: flex; align-items: center; gap: 0.4rem; margin-left: auto; cursor: pointer; }
 
-#quest-view {
+.split {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
   gap: 1.5rem;
@@ -240,9 +240,9 @@ select {
   width: 100%;
 }
 
-#quest-list section + section { margin-top: 1.25rem; }
+.split-list section + section { margin-top: 1.25rem; }
 
-#quest-list h3 {
+.split-list h3 {
   display: flex;
   justify-content: space-between;
   margin: 0 0 0.5rem;
@@ -250,11 +250,11 @@ select {
   font-size: 1.15rem;
 }
 
-#quest-list h3 .count { color: var(--muted); font-size: 0.9rem; }
+.split-list h3 .count { color: var(--muted); font-size: 0.9rem; }
 
-#quest-list ul { display: flex; flex-direction: column; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
+.split-list ul { display: flex; flex-direction: column; gap: 0.4rem; margin: 0; padding: 0; list-style: none; }
 
-#quest-list li button {
+.split-list li button {
   display: flex;
   align-items: flex-start;
   gap: 0.9rem;
@@ -263,9 +263,9 @@ select {
   text-align: left;
 }
 
-#quest-list li.on button { border-color: var(--accent); background: #2a1520; }
+.split-list li.on button { border-color: var(--accent); background: #2a1520; }
 
-#quest-list li.done strong { color: #9fd0a9; }
+.split-list li.done strong { color: #9fd0a9; }
 
 .mark {
   display: grid;
@@ -295,7 +295,7 @@ select {
 
 .warn { color: #d9bd8a; }
 
-#quest-panel {
+.split-panel {
   position: sticky;
   top: 1rem;
   padding: 1.25rem 1.5rem;
@@ -303,27 +303,58 @@ select {
   background: var(--card);
 }
 
-#quest-panel .kicker { margin: 0; color: var(--accent); letter-spacing: 0.12em; text-transform: uppercase; font-size: 0.8rem; }
+.split-panel .kicker { margin: 0; color: var(--accent); letter-spacing: 0.12em; text-transform: uppercase; font-size: 0.8rem; }
 
-#quest-panel h2 { margin: 0.4rem 0 0.2rem; font-size: 1.8rem; letter-spacing: 0.04em; }
+.split-panel h2 { margin: 0.4rem 0 0.2rem; font-size: 1.8rem; letter-spacing: 0.04em; }
 
-#quest-panel .state { margin: 0 0 0.75rem; color: var(--muted); }
+.split-panel .state { margin: 0 0 0.75rem; color: var(--muted); }
 
-#quest-panel .state.done { color: #9fd0a9; }
+.split-panel .state.done { color: #9fd0a9; }
 
-#quest-panel dl { display: grid; grid-template-columns: max-content 1fr; gap: 0; margin: 0; }
+.split-panel dl { display: grid; grid-template-columns: max-content 1fr; gap: 0; margin: 0; }
 
-#quest-panel dt, #quest-panel dd { padding: 0.5rem 0; border-top: 1px solid rgb(109 90 99 / 45%); }
+.split-panel dt, .split-panel dd { padding: 0.5rem 0; border-top: 1px solid rgb(109 90 99 / 45%); }
 
-#quest-panel dt { padding-right: 1.25rem; color: var(--muted); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.08em; }
+.split-panel dt { padding-right: 1.25rem; color: var(--muted); text-transform: uppercase; font-size: 0.8rem; letter-spacing: 0.08em; }
 
-#quest-panel dd { margin: 0; }
+.split-panel dd { margin: 0; }
 
-#quest-panel h3 { margin: 1.25rem 0 0.4rem; font-weight: normal; }
+.split-panel h3 { margin: 1.25rem 0 0.4rem; font-weight: normal; }
 
-#quest-panel ul { margin: 0; padding-left: 1.2rem; }
+.split-panel ul { margin: 0; padding-left: 1.2rem; }
+
+#upgrade-controls:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; }
+
+#upgrade-controls .check { margin-left: 0; }
+
+#upgrade-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.8rem;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#upgrade-grid button {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 1rem 1.1rem;
+  text-align: left;
+}
+
+#upgrade-grid strong { font-weight: normal; font-size: 1.15rem; }
+
+#upgrade-grid .done strong { color: #9fd0a9; }
+
+#upgrade-grid .bar { display: block; height: 4px; background: var(--line); }
+
+#upgrade-grid .bar i { display: block; height: 100%; background: var(--accent); }
 
 @media (max-width: 800px) {
-  #quest-view { grid-template-columns: 1fr; }
-  #quest-panel { position: static; }
+  .split { grid-template-columns: 1fr; }
+  .split-panel { position: static; }
 }

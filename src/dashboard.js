@@ -123,6 +123,8 @@ function renderCategories() {
       button.addEventListener("click", () => {
         current = i;
         filter = "all";
+        // Un clic sur les améliorations ramène à la grille des sections.
+        upgradeSection.value = "";
         renderCategories();
         renderControls();
         renderEntries();
@@ -137,12 +139,15 @@ function renderControls() {
   const entries = categories[current]?.entries ?? [];
   // Les quêtes ont leurs propres filtres et leur propre vue.
   const quests = isQuestCategory(categories[current]);
-  dashboardView.classList.toggle("wide", quests);
+  const upgrades = isUpgradeCategory(categories[current]);
+  dashboardView.classList.toggle("wide", quests || upgrades);
   questControls.hidden = !quests;
-  filtersBar.hidden = quests;
-  if (quests) {
+  upgradeControls.hidden = !upgrades;
+  filtersBar.hidden = quests || upgrades;
+  if (quests || upgrades) {
     selects.hidden = true;
-    renderQuestControls(entries);
+    if (quests) renderQuestControls(entries);
+    else renderUpgradeControls(entries);
     return;
   }
   const journal = entries.some((e) => e.journal);
@@ -200,8 +205,10 @@ function renderEntries() {
   const count = document.getElementById("category-count");
   const category = categories[current];
   const quests = isQuestCategory(category);
-  entryList.hidden = quests;
+  const upgrades = isUpgradeCategory(category);
+  entryList.hidden = quests || upgrades;
   questView.hidden = !quests;
+  if (!upgrades) upgradeGrid.hidden = upgradeView.hidden = true;
   // La barre de progression des quêtes donne déjà le total.
   count.hidden = quests;
   if (!category) {
@@ -214,6 +221,10 @@ function renderEntries() {
   const query = simplify(searchInput.value.trim());
   if (quests) {
     renderQuests(category.entries, query);
+    return;
+  }
+  if (upgrades) {
+    renderUpgrades(category.entries, query);
     return;
   }
   const visible = category.entries.filter((entry) => {

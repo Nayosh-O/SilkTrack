@@ -4,7 +4,7 @@ Application PC (Windows / Steam) pour les joueurs de *Hollow Knight: Silksong* :
 du jeu pour montrer où on en est dans sa progression.
 
 > ⚠️ Projet en cours de développement : le tableau de bord suit pour l'instant les Reelbugs, les boss, les
-> ennemis, les outils et les quêtes. Les autres catégories et la carte interactive sont à venir.
+> ennemis, les outils, les quêtes et les améliorations. Les autres catégories et la carte interactive sont à venir.
 
 **Contenu :**
 
@@ -26,9 +26,9 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
 | Écran de sélection des 4 emplacements, avec choix du dossier | ✅ En place |
 | Sélection ou glisser-déposer manuel d'un fichier | ⏳ Prévu |
 | Actualisation automatique quand le jeu sauvegarde, ou par bouton | ✅ En place |
-| Progression globale (valeur du jeu) et par catégorie | ⏳ En cours (Reelbugs, boss, ennemis, outils, quêtes) |
-| Listes obtenu / manquant, filtres et recherche | ⏳ En cours (Reelbugs, boss, ennemis, outils, quêtes) |
-| Fiche détaillée des ennemis, des boss et des quêtes | ✅ En place |
+| Progression globale (valeur du jeu) et par catégorie | ⏳ En cours (Reelbugs, boss, ennemis, outils, quêtes, améliorations) |
+| Listes obtenu / manquant, filtres et recherche | ⏳ En cours (Reelbugs, boss, ennemis, outils, quêtes, améliorations) |
+| Fiche détaillée des ennemis, des boss, des quêtes et des améliorations | ✅ En place |
 | Interface en français ou en anglais, avec l'avancement de chaque traduction | ⏳ En cours (interface traduite, données en français) |
 | Carte interactive des éléments manquants et de leurs prérequis | ⏳ Prévu |
 
@@ -57,6 +57,7 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
 │   ├── quests.json          # les 85 quêtes : type, acte, zone, fiche, détection
 │   ├── reelbugs.json        # les 60 Reelbugs, leurs lieux et leurres
 │   ├── tools.json           # les 58 outils : couleur, lieu, détection
+│   ├── upgrades.json        # les 73 améliorations en 6 sections : lieu, acte, détection
 │   ├── ui.json              # textes de l'interface, en français et en anglais
 │   └── zones.json           # lieu de chaque zone (clé : mapZone/extraRestZone)
 ├── src                      # interface
@@ -65,7 +66,8 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
 │   ├── i18n.js              # choix de la langue
 │   ├── slots.js             # écran de sélection d'un emplacement
 │   ├── dashboard.js         # tableau de bord de progression
-│   └── quests.js            # vue des quêtes : liste groupée, filtres, fiche
+│   ├── quests.js            # vue des quêtes : liste groupée, filtres, fiche
+│   └── upgrades.js          # vue des améliorations : grille des sections, liste, fiche
 └── src-tauri
     ├── Cargo.toml
     ├── Cargo.lock
@@ -131,6 +133,8 @@ le bouton « Choisir un dossier » permet d'en prendre un autre. Choisir un empl
 - Noms français et lieux des outils : [Millenium](https://www.millenium.org/guide/428177.html)
 - Liste des quêtes, clés de sauvegarde et faits des fiches (donneur, zone, acte, récompense, prérequis) :
   [HollowSilk](https://hollowsilk.gg/silksong/quests/) ; objectifs écrits pour SilkTrack
+- Liste des améliorations (aiguille, sacoche, kit, fragments, médaillons), lieux et façon de les obtenir :
+  silksong-completionist ; détection vérifiée sur une sauvegarde
 - Noms français des Reelbugs et des leurres : [guide DailyGamer](https://dailygamer.com.br/fr/article/hollow-knight-silksong-sea-of-sorrow-fishing-linecaster-guide/)
 - Noms anglais des lieux : guides DailyGamer publiés en français et en anglais ([pêche](https://dailygamer.com.br/en/article/hollow-knight-silksong-sea-of-sorrow-fishing-linecaster-guide/), [acte 3](https://dailygamer.com.br/en/article/hollow-knight-silksong-how-to-unlock-act-3/), [clés simples](https://dailygamer.com.br/en/article/hollow-knight-silksong-simple-keys-locations-doors/)), lieux des boss (Les Abysses, Tour Corallienne)
 
