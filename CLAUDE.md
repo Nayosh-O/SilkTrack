@@ -34,7 +34,6 @@ data/                   données du jeu
   enemy_stats.json      fiches des ennemis (clé : id interne)
   places.json           noms des lieux, dans chaque langue
   quests.json           85 quêtes : règles de détection, type, acte, zone, fiche (anglais seulement)
-  reelbugs.js           Reelbugs : liste à gauche, fiche à droite (chances de pêche groupées par leurre)
   reelbugs.json         60 Reelbugs : taille, difficulté, récompense, conseil, chances par bassin et leurre
   tools.json            58 outils : identifiants internes, couleur, lieu, DLC
   ui.json               textes de l'interface, dans chaque langue
@@ -45,6 +44,7 @@ src/                    interface
   slots.js              écran des 4 emplacements
   dashboard.js          catégories, filtres, recherche, fiches
   quests.js             quêtes : liste groupée par acte ou zone, filtres, fiche à droite
+  reelbugs.js           Reelbugs : liste à gauche, fiche à droite (chances de pêche groupées par leurre)
   upgrades.js           améliorations : grille des sections, puis liste et fiche à droite
 src-tauri/src/
   commands.rs           commandes appelées par l'interface
