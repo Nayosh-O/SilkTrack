@@ -55,7 +55,6 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
 │   ├── enemy_stats.json     # chiffres des fiches des ennemis
 │   ├── places.json          # noms des lieux, en français et en anglais
 │   ├── quests.json          # les 85 quêtes : type, acte, zone, fiche, détection
-│   ├── reelbugs.js          # fiche des Reelbugs : liste, chances de pêche par leurre
 │   ├── reelbugs.json        # les 60 Reelbugs : taille, difficulté, récompense, chances de pêche
 │   ├── tools.json           # les 58 outils : couleur, lieu, détection
 │   ├── upgrades.json        # les 79 améliorations en 7 sections : lieu, acte, détection
@@ -68,6 +67,7 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
 │   ├── slots.js             # écran de sélection d'un emplacement
 │   ├── dashboard.js         # tableau de bord de progression
 │   ├── quests.js            # vue des quêtes : liste groupée, filtres, fiche
+│   ├── reelbugs.js          # vue des Reelbugs : liste, chances de pêche par leurre
 │   └── upgrades.js          # vue des améliorations : grille des sections, liste, fiche
 └── src-tauri
     ├── Cargo.toml
