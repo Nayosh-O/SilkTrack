@@ -34,7 +34,8 @@ data/                   données du jeu
   enemy_stats.json      fiches des ennemis (clé : id interne)
   places.json           noms des lieux, dans chaque langue
   quests.json           85 quêtes : règles de détection, type, acte, zone, fiche (anglais seulement)
-  reelbugs.json         60 Reelbugs : lieux et leurres
+  reelbugs.js           Reelbugs : liste à gauche, fiche à droite (chances de pêche groupées par leurre)
+  reelbugs.json         60 Reelbugs : taille, difficulté, récompense, conseil, chances par bassin et leurre
   tools.json            58 outils : identifiants internes, couleur, lieu, DLC
   ui.json               textes de l'interface, dans chaque langue
   upgrades.json         79 améliorations en 7 sections : règles, acte, zone, source, comment l'obtenir
@@ -67,7 +68,9 @@ src-tauri/src/
   fichier s'affiche seul sur une carte, un dossier déposé comme « Choisir un dossier ».
 - **Ennemis et boss :** détectés par les compteurs de `playerData.EnemyJournalKillData.list`. Les Grandes
   Volucornes et la Volucorne en Furie partagent un compteur, elles utilisent donc un drapeau.
-- **Reelbugs :** obtenu = pêché, même non déposé.
+- **Reelbugs :** obtenu = pêché, même non déposé. Leurre : `linecaster`, `lava` ou `lifeblood`, noms dans
+  `ui.json` (`lure.*`). Ne pas recopier la description ni l'indice du jeu : un conseil (`tip`) écrit pour
+  SilkTrack, en français et en anglais, seulement s'il apporte une information que la fiche ne donne pas.
 - **Outils :** obtenu = `IsUnlocked` dans `playerData.Tools`, même caché (`IsHidden`). Une amélioration
   (`upgrade`) change le nom affiché. Les outils `"counted": false` ne comptent pas dans les 100 %.
 - **Quêtes :** terminée = `IsCompleted` dans `playerData.QuestCompletionData`, ou un drapeau (mélodies,
@@ -109,6 +112,7 @@ cargo clippy --all-targets -- -D warnings
 - Catégorie Outils : couleurs, nom amélioré, outils hors 100 %, filtres couleur et DLC
 - Catégorie Quêtes : 85 quêtes (HollowSilk), groupées par acte ou zone, filtres, fiche à droite
 - Catégorie Améliorations : 79 éléments en 7 sections (silksong-completionist), grille puis liste et fiche
+- Fiche des Reelbugs : taille, difficulté, récompense, chances de pêche par bassin et leurre (HollowSilk)
 - Compétences de soie dans la grille des améliorations, noms français officiels (wiki Hollow Knight)
 
 ## Problèmes connus
