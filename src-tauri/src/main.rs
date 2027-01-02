@@ -13,8 +13,8 @@ fn main() {
         .manage(commands::Watching::default())
         .invoke_handler(tauri::generate_handler![
             commands::detect_folders,
-            commands::read_folder,
-            commands::watch_folder,
+            commands::read_path,
+            commands::watch_path,
             commands::read_progress,
             commands::ui_texts,
             commands::languages,

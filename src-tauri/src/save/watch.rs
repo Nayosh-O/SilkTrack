@@ -1,4 +1,4 @@
-//! Surveillance du dossier de sauvegardes affiché, en lecture seule.
+//! Surveillance des sauvegardes affichées (un dossier ou un fichier), en lecture seule.
 
 use std::ffi::OsStr;
 use std::path::Path;
@@ -13,15 +13,20 @@ use super::locate::SLOT_COUNT;
 /// Le jeu écrit en plusieurs fois : on attend ce temps sans changement avant de prévenir.
 const QUIET: Duration = Duration::from_millis(500);
 
-/// Appelle `on_change` quand un `user1.dat` à `user4.dat` de `folder` change.
-/// La surveillance s'arrête quand la valeur renvoyée est détruite.
+/// Appelle `on_change` quand une sauvegarde change : `user1.dat` à `user4.dat` si `path` est un dossier,
+/// ou ce fichier seul. La surveillance s'arrête quand la valeur renvoyée est détruite.
 pub fn watch(
-    folder: &Path,
+    path: &Path,
     on_change: impl Fn() + Send + 'static,
 ) -> notify::Result<RecommendedWatcher> {
+    // Pour un fichier, on surveille son dossier : le jeu peut remplacer le fichier au lieu de l'écrire.
+    let (folder, file) = match (path.is_file(), path.parent(), path.file_name()) {
+        (true, Some(parent), Some(name)) => (parent, Some(name.to_os_string())),
+        _ => (path, None),
+    };
     let (sender, receiver) = mpsc::channel();
     let mut watcher = notify::recommended_watcher(move |event: notify::Result<Event>| {
-        if event.is_ok_and(|e| concerns_save(&e)) {
+        if event.is_ok_and(|e| concerns_save(&e, file.as_deref())) {
             let _ = sender.send(());
         }
     })?;
@@ -36,13 +41,16 @@ pub fn watch(
     Ok(watcher)
 }
 
-fn concerns_save(event: &Event) -> bool {
+/// `file` : le seul fichier suivi ; sans lui, les emplacements `user1.dat` à `user4.dat`.
+fn concerns_save(event: &Event, file: Option<&OsStr>) -> bool {
     // Nos propres lectures produisent des événements d'accès : il faut les ignorer.
     !event.kind.is_access()
-        && event
-            .paths
-            .iter()
-            .any(|p| p.file_name().is_some_and(is_slot_name))
+        && event.paths.iter().any(|p| {
+            p.file_name().is_some_and(|name| match file {
+                Some(file) => name == file,
+                None => is_slot_name(name),
+            })
+        })
 }
 
 fn is_slot_name(name: &OsStr) -> bool {
@@ -73,6 +81,23 @@ mod tests {
 
         assert!(receiver.recv_timeout(Duration::from_secs(5)).is_ok());
         assert!(receiver.recv_timeout(QUIET * 3).is_err());
+        drop(watcher);
+        fs::remove_dir_all(path).unwrap();
+    }
+
+    #[test]
+    fn follows_only_the_chosen_file() {
+        let path = folder("watch-file");
+        let chosen = path.join("old.dat");
+        fs::write(&chosen, "a").unwrap();
+        thread::sleep(QUIET);
+        let (sender, receiver) = mpsc::channel();
+        let watcher = watch(&chosen, move || sender.send(()).unwrap()).unwrap();
+
+        fs::write(path.join("user1.dat"), "a").unwrap();
+        assert!(receiver.recv_timeout(QUIET * 3).is_err());
+        fs::write(&chosen, "ab").unwrap();
+        assert!(receiver.recv_timeout(Duration::from_secs(5)).is_ok());
         drop(watcher);
         fs::remove_dir_all(path).unwrap();
     }

@@ -52,10 +52,15 @@ function profileContent(profile, place) {
   return [stats, summary];
 }
 
-function slotCard(slot, number) {
+// `fileName` : carte unique d'un fichier choisi, qui remplace le numéro de l'emplacement.
+function slotCard(slot, number, fileName) {
   const card = element("button", "card");
   card.type = "button";
-  card.append(element("span", "number", number));
+  if (fileName) {
+    card.append(element("span", "file-name", t("slot.file", fileName)));
+  } else {
+    card.append(element("span", "number", number));
+  }
 
   if (slot === null) {
     card.classList.add("empty");
@@ -85,7 +90,7 @@ function showSlots(folder) {
   showMessage("");
   updateDashboard(folder.slots[selected - 1]);
   slotsList.replaceChildren(
-    ...folder.slots.map((slot, i) => slotCard(slot, i + 1)),
+    ...folder.slots.map((slot, i) => slotCard(slot, i + 1, folder.file ? folder.name : null)),
   );
 }
 
@@ -95,7 +100,7 @@ async function refresh() {
     await start();
     return;
   }
-  const folder = await invoke("read_folder", { path: currentPath, lang });
+  const folder = await invoke("read_path", { path: currentPath, lang });
   if (folder === null) {
     slotsList.replaceChildren();
     updateDashboard(null);
@@ -105,13 +110,13 @@ async function refresh() {
   }
 }
 
-// Affiche un dossier et surveille ses sauvegardes.
+// Affiche un dossier, ou un fichier seul, et surveille ses sauvegardes.
 async function showFolder(path) {
   currentPath = path;
   selected = null;
   let watched = true;
   try {
-    await invoke("watch_folder", { path });
+    await invoke("watch_path", { path });
   } catch {
     watched = false;
   }
@@ -138,17 +143,45 @@ function showFolders(folders) {
   foldersNav.hidden = false;
 }
 
-async function chooseFolder() {
-  const path = await open({ directory: true });
-  if (path === null) return;
-
-  if ((await invoke("read_folder", { path, lang })) === null) {
+// Ouvre un dossier ou un fichier choisi par le joueur.
+// S'il ne contient pas de sauvegarde lisible, l'affichage ne change pas.
+async function openPath(path) {
+  const folder = await invoke("read_path", { path, lang });
+  if (folder === null) {
     showMessage(t("message.no_save_here"));
+    return;
+  }
+  if (folder.file && folder.slots[0].status === "error") {
+    showMessage(t("message.not_a_save", folder.name));
     return;
   }
   foldersNav.hidden = true;
   await showFolder(path);
 }
+
+async function chooseFolder() {
+  const path = await open({ directory: true });
+  if (path !== null) await openPath(path);
+}
+
+async function chooseFile() {
+  const path = await open({
+    filters: [{ name: t("file.filter"), extensions: ["dat", "json"] }],
+  });
+  if (path !== null) await openPath(path);
+}
+
+// Glisser-déposer d'un fichier ou d'un dossier, seulement sur l'écran des emplacements.
+const dropZone = document.getElementById("drop");
+window.__TAURI__.webview.getCurrentWebview().onDragDropEvent(({ payload }) => {
+  if (selectionView.hidden) return;
+  if (payload.type === "enter" || payload.type === "over") {
+    dropZone.hidden = false;
+    return;
+  }
+  dropZone.hidden = true;
+  if (payload.type === "drop" && payload.paths.length > 0) openPath(payload.paths[0]);
+});
 
 async function start() {
   const folders = await invoke("detect_folders", { lang });
@@ -163,6 +196,7 @@ async function start() {
 }
 
 document.getElementById("choose").addEventListener("click", chooseFolder);
+document.getElementById("choose-file").addEventListener("click", chooseFile);
 document.getElementById("quit").addEventListener("click", () => invoke("quit"));
 document.getElementById("refresh").addEventListener("click", refresh);
 listen("save-changed", refresh);
