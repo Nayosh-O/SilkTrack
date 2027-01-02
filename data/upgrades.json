@@ -83,5 +83,13 @@
     {"act":2,"area":"Pharloom Bay","how":{"en":"Buy it from Squill for 320 Rosaries."},"name":{"en":"Memory Locket · Pharloom Bay"},"rules":[{"flag":"PurchasedBayMemoryLocket"}],"source":"merchant"},
     {"act":2,"area":"Scourer's Fort","how":{"en":"Search the lower right of the fort in the room with the wheel."},"name":{"en":"Memory Locket · Scourer's Fort"},"rules":[{"scene":["Bay_Fort_Sub","BayFortMemoryLocket"]}],"source":"world"},
     {"act":2,"area":"Saltbreak Manor","how":{"en":"Bring 12 different Reelbugs to Scratch to complete Reeler's Rite."},"name":{"en":"Memory Locket · Saltbreak Manor"},"rules":[{"quest":"Bay Linecaster"}],"source":"wish"}
+  ]},
+  {"key": "silk", "name": {"fr": "Compétences de soie", "en": "Silk Skills"}, "items": [
+    {"act":1,"area":"Mosshome","how":{"en":"In Mosshome, in Moss Grotto."},"name":{"fr":"Lance soyeuse","en":"Silkspear"},"rules":[{"tool":"Silk Spear"}],"source":"world"},
+    {"act":1,"area":"Greymoor","how":{"en":"At the top of Craw Lake, in Greymoor."},"name":{"fr":"Tisse-tempête","en":"Thread Storm"},"rules":[{"tool":"Thread Sphere"}],"source":"world"},
+    {"act":1,"area":"Exhaust Organ","how":{"en":"Defeat Phantom in the Exhaust Organ, in Bilewater."},"name":{"fr":"Point de croix","en":"Cross Stitch"},"rules":[{"tool":"Parry"}],"source":"world"},
+    {"act":2,"area":"Wormways","how":{"en":"In Weavenest Karn, reached through the Wormways."},"name":{"fr":"Dard aiguisé","en":"Sharpdart"},"rules":[{"tool":"Silk Charge"}],"source":"world"},
+    {"act":2,"area":"The Slab","how":{"en":"Defeat First Sinner in the Slab."},"name":{"fr":"Furie runique","en":"Rune Rage"},"rules":[{"tool":"Silk Bomb"}],"source":"world"},
+    {"act":3,"area":"The Cradle","how":{"en":"At the top of the Cradle."},"name":{"fr":"Griffes pâles","en":"Pale Nails"},"needs":[{"fr":"Élan de soie","en":"Silk Soar"}],"rules":[{"tool":"Silk Boss Needle"}],"source":"world"}
   ]}
 ]

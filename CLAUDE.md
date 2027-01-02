@@ -36,7 +36,7 @@ data/                   données du jeu
   reelbugs.json         60 Reelbugs : lieux et leurres
   tools.json            58 outils : identifiants internes, couleur, lieu, DLC
   ui.json               textes de l'interface, dans chaque langue
-  upgrades.json         73 améliorations en 6 sections : règles, acte, zone, source, comment l'obtenir
+  upgrades.json         79 améliorations en 7 sections : règles, acte, zone, source, comment l'obtenir
   zones.json            lieu de la sauvegarde (clé : mapZone/extraRestZone, valeur : nom de places.json)
 src/                    interface
   i18n.js               liste des langues, textes de l'interface (t)
@@ -70,9 +70,9 @@ src-tauri/src/
 - **Quêtes :** terminée = `IsCompleted` dans `playerData.QuestCompletionData`, ou un drapeau (mélodies,
   cœurs), ou une victoire (Last Dive : Lost Lace, car la quête reste non terminée après la fin du jeu).
 - **Améliorations :** obtenue = un nombre atteint (`{"min":["nailUpgrades",1]}`), un objet de salle pris
-  (`{"scene":["Crawl_02","Heart Piece"]}`, dans `sceneData.persistentBools`), un drapeau ou une quête.
-  Sections : aiguille, sacoche, kit, fragments de masque, fragments de bobine, médaillons de souvenir.
-  Les compétences de soie iront aussi dans cette grille.
+  (`{"scene":["Crawl_02","Heart Piece"]}`, dans `sceneData.persistentBools`), un drapeau, une quête ou un outil
+  débloqué (`{"tool":"Silk Spear"}`, dans `playerData.Tools`). Sections : aiguille, sacoche, kit, fragments de
+  masque, fragments de bobine, médaillons de souvenir, compétences de soie.
 - **Renommer un boss :** changer son nom dans `bosses.json` et dans `boss_stats.json` (clé : nom français).
 
 ## Commandes
@@ -104,7 +104,8 @@ cargo clippy --all-targets -- -D warnings
 - Fiche au clic pour les ennemis et les boss
 - Catégorie Outils : couleurs, nom amélioré, outils hors 100 %, filtres couleur et DLC
 - Catégorie Quêtes : 85 quêtes (HollowSilk), groupées par acte ou zone, filtres, fiche à droite
-- Catégorie Améliorations : 73 éléments en 6 sections (silksong-completionist), grille puis liste et fiche
+- Catégorie Améliorations : 79 éléments en 7 sections (silksong-completionist), grille puis liste et fiche
+- Compétences de soie dans la grille des améliorations, noms français officiels (wiki Hollow Knight)
 
 ## Problèmes connus
 
@@ -138,9 +139,8 @@ Aucun bug bloquant connu. Limites actuelles des données :
 
 ## Prochaines étapes
 
-1. Compétences de soie, dans la grille des améliorations
-2. Sélection ou glisser-déposer d'un fichier de sauvegarde
-3. Carte interactive des éléments manquants et de leurs prérequis, sur la vraie carte du jeu
-4. Images dans les fiches (reportées, jamais dans le dépôt public)
-5. Fusion de `dev` dans `main` quand l'ensemble fonctionne
-6. Refonte du design à la fin, dans le style du jeu
+1. Sélection ou glisser-déposer d'un fichier de sauvegarde
+2. Carte interactive des éléments manquants et de leurs prérequis, sur la vraie carte du jeu
+3. Images dans les fiches (reportées, jamais dans le dépôt public)
+4. Fusion de `dev` dans `main` quand l'ensemble fonctionne
+5. Refonte du design à la fin, dans le style du jeu

@@ -223,6 +223,8 @@ enum Rule {
     Min(String, u64),
     /// Objet d'une salle déjà pris : `["Crawl_02", "Heart Piece"]`.
     Scene(String, String),
+    /// Outil ou compétence de soie débloqué (`Tools`), par son nom interne.
+    Tool(String),
 }
 
 impl Rule {
@@ -233,6 +235,7 @@ impl Rule {
             Rule::Quest(name) => quests.contains(name.as_str()),
             Rule::Min(key, value) => parse::number(save, key) >= *value,
             Rule::Scene(scene, id) => parse::scene_flag(save, scene, id),
+            Rule::Tool(name) => parse::unlocked_tools(save).contains(name.as_str()),
         }
     }
 }
@@ -679,10 +682,14 @@ mod tests {
     }
 
     #[test]
-    fn obtains_upgrades_from_a_number_a_room_or_a_quest() {
+    fn obtains_upgrades_from_a_number_a_room_a_quest_or_a_tool() {
         let save = json!({
             "playerData": {
                 "nailUpgrades": 2,
+                "Tools": { "savedData": [
+                    { "Name": "Parry", "Data": { "IsUnlocked": true } },
+                    { "Name": "Silk Bomb", "Data": { "IsUnlocked": false } }
+                ]},
                 "QuestCompletionData": { "savedData": [
                     { "Name": "Beastfly Hunt", "Data": { "IsCompleted": true } }
                 ]}
@@ -692,20 +699,21 @@ mod tests {
             ]}}
         });
         let list = upgrades(&save, Lang::En);
-        assert_eq!(list.len(), 73);
+        assert_eq!(list.len(), 79);
         assert_eq!(
             obtained(&list),
             [
                 "Sharpened Needle",
                 "Shining Needle",
                 "Mask Shard #2",
-                "Mask Shard #7"
+                "Mask Shard #7",
+                "Cross Stitch"
             ]
         );
     }
 
     #[test]
-    fn splits_the_upgrades_into_six_sections() {
+    fn splits_the_upgrades_into_seven_sections() {
         let sizes: Vec<(&str, usize)> = UPGRADES
             .iter()
             .map(|s| (s.key.as_str(), s.items.len()))
@@ -718,7 +726,8 @@ mod tests {
                 ("kit", 4),
                 ("mask", 20),
                 ("spool", 18),
-                ("locket", 23)
+                ("locket", 23),
+                ("silk", 6)
             ]
         );
     }
