@@ -28,7 +28,7 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
 | Actualisation automatique quand le jeu sauvegarde, ou par bouton | ✅ En place |
 | Progression globale (valeur du jeu) et par catégorie | ⏳ En cours (Reelbugs, boss, ennemis, outils, quêtes, améliorations) |
 | Listes obtenu / manquant, filtres et recherche | ⏳ En cours (Reelbugs, boss, ennemis, outils, quêtes, améliorations) |
-| Fiche détaillée des ennemis, des boss, des quêtes et des améliorations | ✅ En place |
+| Fiche détaillée des ennemis, des boss, des quêtes, des améliorations et des Reelbugs | ✅ En place |
 | Interface en français ou en anglais, avec l'avancement de chaque traduction | ⏳ En cours (interface traduite, données en français) |
 | Carte interactive des éléments manquants et de leurs prérequis | ⏳ Prévu |
 
@@ -55,7 +55,8 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
 │   ├── enemy_stats.json     # chiffres des fiches des ennemis
 │   ├── places.json          # noms des lieux, en français et en anglais
 │   ├── quests.json          # les 85 quêtes : type, acte, zone, fiche, détection
-│   ├── reelbugs.json        # les 60 Reelbugs, leurs lieux et leurres
+│   ├── reelbugs.js          # fiche des Reelbugs : liste, chances de pêche par leurre
+│   ├── reelbugs.json        # les 60 Reelbugs : taille, difficulté, récompense, chances de pêche
 │   ├── tools.json           # les 58 outils : couleur, lieu, détection
 │   ├── upgrades.json        # les 79 améliorations en 7 sections : lieu, acte, détection
 │   ├── ui.json              # textes de l'interface, en français et en anglais
@@ -127,7 +128,10 @@ le bouton « Choisir un dossier » permet d'en prendre un autre. Choisir un empl
 - Chiffres des fiches des ennemis : [HollowSilk](https://hollowsilk.gg/silksong/enemies/)
 - Chiffres et récompenses des boss : [HollowSilk](https://hollowsilk.gg/silksong/bosses/)
 - Noms et lieux anglais des boss : [HollowSilk](https://hollowsilk.gg/silksong/bosses/) (Craggler : page des ennemis), silksong-completionist
-- Lieux et leurres des Reelbugs : [HollowSilk](https://hollowsilk.gg/silksong/reelbugs/)
+- Taille, difficulté, niveau de récompense et chances de pêche par bassin des Reelbugs :
+  [HollowSilk](https://hollowsilk.gg/silksong/reelbugs/) (chances tirées des fichiers du jeu 1.1.33404) ; le leurre
+  vient de la page (Lifeblood Lure) ou du bassin (un bassin de lave demande le Lava Lure). Noms français des
+  bassins et conseils écrits pour SilkTrack ; la description et l'indice du jeu ne sont pas recopiés
 - Noms internes, couleurs et noms anglais des outils : silksong-completionist
 - Noms anglais et lieux des outils en anglais : [HollowSilk](https://hollowsilk.gg/silksong/tools/)
 - Noms français et lieux des outils : [Millenium](https://www.millenium.org/guide/428177.html)

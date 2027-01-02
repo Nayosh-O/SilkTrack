@@ -58,12 +58,20 @@
       <label class="check"><input type="checkbox" id="upgrade-hide"> <span data-i18n="upgrade.hide_found">Masquer les trouvés</span></label>
       <span class="muted" id="upgrade-shown"></span>
     </div>
+    <div id="reelbug-controls" hidden>
+      <label class="check"><input type="checkbox" id="reelbug-hide"> <span data-i18n="reelbug.hide">Masquer les obtenus</span></label>
+      <span class="muted" id="reelbug-shown"></span>
+    </div>
     <input type="search" id="search" placeholder="Rechercher" aria-label="Rechercher" data-i18n-placeholder="search" data-i18n-label="search">
     <p id="dashboard-message" hidden></p>
     <ul id="entries"></ul>
     <div id="quest-view" class="split" hidden>
       <div id="quest-list" class="split-list"></div>
       <aside id="quest-panel" class="split-panel"></aside>
+    </div>
+    <div id="reelbug-view" class="split" hidden>
+      <div id="reelbug-list" class="split-list"></div>
+      <aside id="reelbug-panel" class="split-panel"></aside>
     </div>
     <ul id="upgrade-grid" hidden></ul>
     <div id="upgrade-view" class="split" hidden>
@@ -83,6 +91,7 @@
   <script src="dashboard.js"></script>
   <script src="quests.js"></script>
   <script src="upgrades.js"></script>
+  <script src="reelbugs.js"></script>
   <script src="slots.js"></script>
 </body>
 </html>

@@ -342,9 +342,25 @@ select {
 
 .split-panel ul { margin: 0; padding-left: 1.2rem; }
 
-#upgrade-controls:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; }
+.split-panel h4 { margin: 0.9rem 0 0.3rem; color: var(--accent); font-weight: normal; }
 
-#upgrade-controls .check { margin-left: 0; }
+.split-panel ul.chances { padding: 0; list-style: none; }
+
+.chances li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.3rem 0;
+  border-top: 1px solid rgb(109 90 99 / 45%);
+}
+
+.chances .chance { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.split-panel .tip { margin: 0; }
+
+#upgrade-controls:not([hidden]), #reelbug-controls:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 0.8rem; }
+
+#upgrade-controls .check, #reelbug-controls .check { margin-left: 0; }
 
 #upgrade-grid {
   display: grid;

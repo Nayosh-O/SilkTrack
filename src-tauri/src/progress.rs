@@ -35,6 +35,35 @@ pub struct Entry {
     pub quest: Option<QuestSheet>,
     /// Fiche de l'amélioration, pour les améliorations.
     pub upgrade: Option<UpgradeSheet>,
+    /// Fiche du Reelbug, pour les Reelbugs.
+    pub reelbug: Option<ReelbugSheet>,
+}
+
+/// Fiche d'un Reelbug : taille, difficulté, niveau de récompense et chances de pêche.
+#[derive(Serialize)]
+pub struct ReelbugSheet {
+    pub size: String,
+    pub difficulty: String,
+    pub tier: String,
+    /// Conseil écrit pour SilkTrack, s'il apporte une information que la fiche ne donne pas.
+    pub tip: Option<String>,
+    /// Lieux de pêche groupés par leurre, dans l'ordre : Lance-Ligne, lave, Sang-de-vie.
+    pub lures: Vec<LureGroup>,
+}
+
+#[derive(Serialize)]
+pub struct LureGroup {
+    pub lure: String,
+    pub spots: Vec<Catch>,
+}
+
+/// Chance de pêcher le Reelbug à un endroit, en pourcentage.
+#[derive(Serialize)]
+pub struct Catch {
+    pub place: String,
+    /// Bassin précis dans le lieu : « Grotte extérieure »…
+    pub pool: Option<String>,
+    pub chance: f64,
 }
 
 /// Fiche d'une amélioration ; un champ absent n'est pas connu.
@@ -151,15 +180,26 @@ struct Reelbug {
     /// Nom interne, tel qu'il est écrit dans la sauvegarde.
     id: String,
     name: Text,
+    /// `small`, `medium` ou `large`.
+    size: String,
+    /// `easy`, `normal` ou `hard`.
+    difficulty: String,
+    /// `common`, `uncommon` ou `rare`.
+    tier: String,
+    tip: Option<Text>,
+    /// Déjà rangés par leurre, puis par chance décroissante.
     spots: Vec<Spot>,
 }
 
-/// Un lieu de pêche et le leurre qu'il demande.
+/// Un endroit où le Reelbug mord, avec le leurre qu'il demande.
 #[derive(Deserialize)]
 struct Spot {
     /// Nom d'un lieu de `data/places.json`.
     place: String,
-    lure: Text,
+    pool: Option<Text>,
+    /// `linecaster`, `lava` ou `lifeblood`.
+    lure: String,
+    chance: f64,
 }
 
 #[derive(Deserialize)]
@@ -345,9 +385,11 @@ pub fn categories(save: &Value, lang: Lang) -> Vec<Category> {
 
 /// Tous les textes traduisibles des catégories (hors lieux de `data/places.json`).
 pub fn texts() -> impl Iterator<Item = &'static Text> {
-    let reelbugs = REELBUGS
-        .iter()
-        .flat_map(|r| std::iter::once(&r.name).chain(r.spots.iter().map(|s| &s.lure)));
+    let reelbugs = REELBUGS.iter().flat_map(|r| {
+        std::iter::once(&r.name)
+            .chain(&r.tip)
+            .chain(r.spots.iter().filter_map(|s| s.pool.as_ref()))
+    });
     let bosses = BOSSES
         .iter()
         .flat_map(|b| std::iter::once(&b.name).chain(&b.place));
@@ -422,6 +464,7 @@ fn quests(save: &Value, lang: Lang) -> Vec<Entry> {
                     steel: quest.steel,
                 }),
                 upgrade: None,
+                reelbug: None,
             }
         })
         .collect()
@@ -456,6 +499,7 @@ fn upgrades(save: &Value, lang: Lang) -> Vec<Entry> {
                     how: item.how.as_ref().map(|how| how.get(lang)),
                     needs: item.needs.iter().map(|need| need.get(lang)).collect(),
                 }),
+                reelbug: None,
             }
         })
         .collect()
@@ -507,6 +551,7 @@ fn tools(save: &Value, lang: Lang) -> Vec<Entry> {
                 counted: tool.counted,
                 quest: None,
                 upgrade: None,
+                reelbug: None,
             }
         })
         .collect()
@@ -519,7 +564,7 @@ fn reelbugs(save: &Value, lang: Lang) -> Vec<Entry> {
         .map(|reelbug| Entry {
             name: reelbug.name.get(lang),
             obtained: caught.contains(reelbug.id.as_str()),
-            details: by_lure(&reelbug.spots, lang),
+            details: Vec::new(),
             journal: None,
             zones: Vec::new(),
             dlc: false,
@@ -528,28 +573,41 @@ fn reelbugs(save: &Value, lang: Lang) -> Vec<Entry> {
             counted: true,
             quest: None,
             upgrade: None,
+            reelbug: Some(reelbug_sheet(reelbug, lang)),
         })
         .collect()
 }
 
-/// Regroupe les lieux par leurre, dans l'ordre où les leurres apparaissent.
-fn by_lure(spots: &[Spot], lang: Lang) -> Vec<Detail> {
-    let mut details: Vec<Detail> = Vec::new();
+fn reelbug_sheet(reelbug: &Reelbug, lang: Lang) -> ReelbugSheet {
+    let word = |kind: &str, key: &str| i18n::ui(&format!("reelbug.{kind}.{key}"), lang);
+    ReelbugSheet {
+        size: word("size", &reelbug.size),
+        difficulty: word("difficulty", &reelbug.difficulty),
+        tier: word("tier", &reelbug.tier),
+        tip: reelbug.tip.as_ref().map(|tip| tip.get(lang)),
+        lures: by_lure(&reelbug.spots, lang),
+    }
+}
+
+/// Regroupe les endroits par leurre, dans l'ordre où les leurres apparaissent.
+fn by_lure(spots: &[Spot], lang: Lang) -> Vec<LureGroup> {
+    let mut groups: Vec<LureGroup> = Vec::new();
     for spot in spots {
-        let lure = spot.lure.get(lang);
-        let place = i18n::place(&spot.place, lang);
-        match details.iter_mut().find(|d| d.label == lure) {
-            Some(detail) => {
-                detail.text.push_str(", ");
-                detail.text.push_str(&place);
-            }
-            None => details.push(Detail {
-                label: lure,
-                text: place,
+        let lure = i18n::ui(&format!("lure.{}", spot.lure), lang);
+        let catch = Catch {
+            place: i18n::place(&spot.place, lang),
+            pool: spot.pool.as_ref().map(|pool| pool.get(lang)),
+            chance: spot.chance,
+        };
+        match groups.iter_mut().find(|g| g.lure == lure) {
+            Some(group) => group.spots.push(catch),
+            None => groups.push(LureGroup {
+                lure,
+                spots: vec![catch],
             }),
         }
     }
-    details
+    groups
 }
 
 fn bosses(save: &Value, lang: Lang) -> Vec<Entry> {
@@ -575,6 +633,7 @@ fn bosses(save: &Value, lang: Lang) -> Vec<Entry> {
             counted: true,
             quest: None,
             upgrade: None,
+            reelbug: None,
         })
         .collect()
 }
@@ -629,6 +688,7 @@ fn enemies(save: &Value, lang: Lang) -> Vec<Entry> {
                 counted: true,
                 quest: None,
                 upgrade: None,
+                reelbug: None,
             }
         })
         .collect()
@@ -790,13 +850,64 @@ mod tests {
     }
 
     #[test]
-    fn names_every_reelbug_and_lure_in_english() {
-        for entry in reelbugs(&json!({}), Lang::En) {
-            assert!(!entry.name.ends_with(" *"), "{}", entry.name);
-            for detail in entry.details {
-                assert!(!detail.label.ends_with(" *"), "{}", detail.label);
+    fn names_every_reelbug_lure_and_pool_in_both_languages() {
+        for lang in [Lang::En, Lang::Fr] {
+            for entry in reelbugs(&json!({}), lang) {
+                let sheet = entry.reelbug.unwrap();
+                let mut words = vec![sheet.size, sheet.difficulty, sheet.tier];
+                words.extend(sheet.tip);
+                for group in sheet.lures {
+                    words.push(group.lure);
+                    words.extend(group.spots.into_iter().filter_map(|s| s.pool));
+                }
+                if lang == Lang::En {
+                    words.push(entry.name);
+                }
+                for word in words {
+                    assert!(!word.ends_with(" *") && !word.is_empty(), "{word}");
+                }
             }
         }
+    }
+
+    #[test]
+    fn groups_the_catch_chances_by_lure() {
+        let list = reelbugs(&json!({}), Lang::En);
+        assert_eq!(list.len(), 60);
+        let sheet = |name: &str| {
+            list.iter()
+                .find(|e| e.name == name)
+                .and_then(|e| e.reelbug.as_ref())
+                .unwrap()
+        };
+        let floonid = sheet("Floonid");
+        assert_eq!(
+            (
+                floonid.size.as_str(),
+                floonid.difficulty.as_str(),
+                floonid.tier.as_str()
+            ),
+            ("Small", "Hard", "Rare")
+        );
+        assert!(floonid.tip.is_none());
+        assert_eq!(floonid.lures.len(), 1);
+        let first = &floonid.lures[0].spots[0];
+        assert_eq!(
+            (first.place.as_str(), first.pool.as_deref(), first.chance),
+            ("Bilewater", Some("Outer cave"), 35.3)
+        );
+        let lures: Vec<&str> = sheet("Plasmified Squibble")
+            .lures
+            .iter()
+            .map(|g| g.lure.as_str())
+            .collect();
+        assert_eq!(lures, ["Lifeblood Lure"]);
+        let chask: Vec<&str> = sheet("Chask")
+            .lures
+            .iter()
+            .map(|g| g.lure.as_str())
+            .collect();
+        assert_eq!(chask, ["Linecaster Lure", "Lava Lure"]);
     }
 
     #[test]
