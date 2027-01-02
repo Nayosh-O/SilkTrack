@@ -128,6 +128,8 @@ function renderUpgrades(entries, query) {
   }
   // Les compteurs des sections ignorent « Masquer les trouvés ».
   const counted = filterUpgrades(entries, query, false);
+  // La sélection est choisie avant les lignes, pour que la première soit marquée.
+  if (!shown.some((e) => e.name === upgradeSelected)) upgradeSelected = shown[0]?.name ?? null;
   upgradeList.replaceChildren(
     ...upgradeSections(shown).map((group) => {
       const all = counted.filter((e) => e.upgrade.section === group.key);
@@ -141,7 +143,6 @@ function renderUpgrades(entries, query) {
       return section;
     }),
   );
-  if (!shown.some((e) => e.name === upgradeSelected)) upgradeSelected = shown[0]?.name ?? null;
   renderUpgradePanel(entries.find((e) => e.name === upgradeSelected));
 }
 

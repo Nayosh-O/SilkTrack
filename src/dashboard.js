@@ -143,16 +143,19 @@ function renderControls() {
   const quests = isQuestCategory(categories[current]);
   const upgrades = isUpgradeCategory(categories[current]);
   const reelbugs = isReelbugCategory(categories[current]);
-  const split = quests || upgrades || reelbugs;
+  const fleas = isFleaCategory(categories[current]);
+  const split = quests || upgrades || reelbugs || fleas;
   dashboardView.classList.toggle("wide", split);
   questControls.hidden = !quests;
   upgradeControls.hidden = !upgrades;
   reelbugControls.hidden = !reelbugs;
+  fleaControls.hidden = !fleas;
   filtersBar.hidden = split;
   if (split) {
     selects.hidden = true;
     if (quests) renderQuestControls(entries);
     if (upgrades) renderUpgradeControls(entries);
+    if (fleas) renderFleaControls(entries);
     return;
   }
   const journal = entries.some((e) => e.journal);
@@ -212,12 +215,14 @@ function renderEntries() {
   const quests = isQuestCategory(category);
   const upgrades = isUpgradeCategory(category);
   const reelbugs = isReelbugCategory(category);
-  entryList.hidden = quests || upgrades || reelbugs;
+  const fleas = isFleaCategory(category);
+  entryList.hidden = quests || upgrades || reelbugs || fleas;
   questView.hidden = !quests;
   reelbugView.hidden = !reelbugs;
+  fleaView.hidden = !fleas;
   if (!upgrades) upgradeGrid.hidden = upgradeView.hidden = true;
-  // La barre de progression des quêtes donne déjà le total.
-  count.hidden = quests;
+  // La barre de progression des quêtes et des puces donne déjà le total.
+  count.hidden = quests || fleas;
   if (!category) {
     count.textContent = "";
     entryList.replaceChildren();
@@ -236,6 +241,10 @@ function renderEntries() {
   }
   if (reelbugs) {
     renderReelbugs(category.entries, query);
+    return;
+  }
+  if (fleas) {
+    renderFleas(category.entries, query);
     return;
   }
   const visible = category.entries.filter((entry) => {

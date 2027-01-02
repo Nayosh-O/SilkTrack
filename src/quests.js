@@ -143,8 +143,11 @@ function renderQuests(entries, query) {
   const shown = filterQuests(entries, query, questHide.checked);
   // Les compteurs des groupes ignorent « Masquer les terminées ».
   const counted = filterQuests(entries, query, false);
+  const groups = groupQuests(shown);
+  // La sélection est choisie avant les lignes, pour que la première soit marquée.
+  if (!entries.some((e) => e.name === questSelected)) questSelected = groups[0]?.entries[0].name ?? null;
   questList.replaceChildren(
-    ...groupQuests(shown).map((group) => {
+    ...groups.map((group) => {
       const section = element("section");
       const all = counted.filter((e) => groupQuests([e])[0].title === group.title);
       const done = all.filter((e) => e.obtained).length;
@@ -156,7 +159,6 @@ function renderQuests(entries, query) {
       return section;
     }),
   );
-  if (!entries.some((e) => e.name === questSelected)) questSelected = shown[0]?.name ?? null;
   renderQuestPanel(entries.find((e) => e.name === questSelected));
 }
 

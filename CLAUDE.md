@@ -32,9 +32,9 @@ data/                   données du jeu
   boss_stats.json       fiches des boss (clé : nom français du boss)
   enemies.json          217 ennemis : id interne, victoires requises, zones, DLC
   enemy_stats.json      fiches des ennemis (clé : id interne)
+  fleas.json            30 puces perdues : drapeau, acte, zone, comment l'obtenir, prérequis
   places.json           noms des lieux, dans chaque langue
   quests.json           85 quêtes : règles de détection, type, acte, zone, fiche (anglais seulement)
-  reelbugs.js           Reelbugs : liste à gauche, fiche à droite (chances de pêche groupées par leurre)
   reelbugs.json         60 Reelbugs : taille, difficulté, récompense, conseil, chances par bassin et leurre
   tools.json            58 outils : identifiants internes, couleur, lieu, DLC
   ui.json               textes de l'interface, dans chaque langue
@@ -44,7 +44,9 @@ src/                    interface
   i18n.js               liste des langues, textes de l'interface (t)
   slots.js              écran des 4 emplacements
   dashboard.js          catégories, filtres, recherche, fiches
+  fleas.js              puces perdues : liste groupée par acte ou zone, filtres, fiche à droite
   quests.js             quêtes : liste groupée par acte ou zone, filtres, fiche à droite
+  reelbugs.js           Reelbugs : liste à gauche, fiche à droite (chances de pêche groupées par leurre)
   upgrades.js           améliorations : grille des sections, puis liste et fiche à droite
 src-tauri/src/
   commands.rs           commandes appelées par l'interface
@@ -79,6 +81,10 @@ src-tauri/src/
   (`{"scene":["Crawl_02","Heart Piece"]}`, dans `sceneData.persistentBools`), un drapeau, une quête ou un outil
   débloqué (`{"tool":"Silk Spear"}`, dans `playerData.Tools`). Sections : aiguille, sacoche, kit, fragments de
   masque, fragments de bobine, médaillons de souvenir, compétences de soie.
+- **Puces perdues :** trouvée = drapeau de `playerData` vrai : 27 `SavedFlea_<salle>`, `tamedGiantFlea`
+  (puce géante), `CaravanLechReturnedToCaravan` (Kratt), `MetTroupeHunterWild` (Vog). Un prérequis n'est
+  affiché que si deux sources le confirment ; une alternative s'écrit dans un seul texte (« Pas rapide ou
+  Cape flottante »).
 - **Renommer un boss :** changer son nom dans `bosses.json` et dans `boss_stats.json` (clé : nom français).
 
 ## Commandes
@@ -114,6 +120,7 @@ cargo clippy --all-targets -- -D warnings
 - Catégorie Améliorations : 79 éléments en 7 sections (silksong-completionist), grille puis liste et fiche
 - Fiche des Reelbugs : taille, difficulté, récompense, chances de pêche par bassin et leurre (HollowSilk)
 - Compétences de soie dans la grille des améliorations, noms français officiels (wiki Hollow Knight)
+- Catégorie Puces perdues : 30 puces (silksong-save-lab), groupées par acte ou zone, fiche à droite
 
 ## Problèmes connus
 
@@ -144,6 +151,17 @@ Aucun bug bloquant connu. Limites actuelles des données :
 - Améliorations : textes « comment l'obtenir » en anglais seulement. Noms français composés d'un nom officiel et
   d'un numéro ou d'un lieu (« Sac à outils #1 », « Médaillon de Souvenir · Clochelle »). Lieu sans nom
   français : Grand Gate.
+- Puces perdues : « Puce perdue » pas vérifié en français (wiki inaccessible), d'où les noms en ` *` ; Clé
+  simple, Clé de l'Indolent et Clé de l'Hérétique aussi. Lieux sans nom français : Exhaust Organ, Citadel Spa.
+- Puces perdues : prérequis cités par une seule source, donc pas affichés : Cape flottante (Far Fields),
+  Cape de plumes (Greymoor #2, Blasted Steps, Mount Fay, Whispering Vaults #2, puce géante), Prise ferme
+  (Sinner's Road, Deep Docks #2, Bilewater #2, Choral Chambers, Sands of Karak, Whispering Vaults #2),
+  Clé de l'Indolent (The Slab). Puce géante : la Cape de plumes est requise pour silksong-completionist et
+  seulement utile pour Fextralife. The Slab : le raccourci de la grotte ne vient que de MapGenie.
+- Puces perdues : zones discutées. `SavedFlea_Library_09` : Whispering Vaults (HollowSilk), Songclave
+  (silksong-completionist), Choral Chambers (MapGenie). `SavedFlea_Dust_09` : dans l'Exhaust Organ, mais
+  région Bilewater pour MapGenie et devant l'entrée pour HollowSilk. Les trois sources de textes ne donnent
+  pas de clé : les puces y sont associées par leur description, contrôlée par les marqueurs MapGenie.
 - L'icône de l'application est provisoire.
 
 ## Prochaines étapes
