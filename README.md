@@ -136,7 +136,7 @@ le bouton « Choisir un dossier » permet d'en prendre un autre. Choisir un empl
 - Liste des améliorations (aiguille, sacoche, kit, fragments, médaillons), lieux et façon de les obtenir :
   silksong-completionist ; détection vérifiée sur une sauvegarde
 - Noms français des Reelbugs et des leurres : [guide DailyGamer](https://dailygamer.com.br/fr/article/hollow-knight-silksong-sea-of-sorrow-fishing-linecaster-guide/)
-- Noms anglais des lieux : guides DailyGamer publiés en français et en anglais ([pêche](https://dailygamer.com.br/en/article/hollow-knight-silksong-sea-of-sorrow-fishing-linecaster-guide/), [acte 3](https://dailygamer.com.br/en/article/hollow-knight-silksong-how-to-unlock-act-3/), [clés simples](https://dailygamer.com.br/en/article/hollow-knight-silksong-simple-keys-locations-doors/)), lieux des boss (Les Abysses, Tour Corallienne)
+- Noms anglais des lieux : guides DailyGamer publiés en français et en anglais ([pêche](https://dailygamer.com.br/en/article/hollow-knight-silksong-sea-of-sorrow-fishing-linecaster-guide/), [acte 3](https://dailygamer.com.br/en/article/hollow-knight-silksong-how-to-unlock-act-3/), [clés simples](https://dailygamer.com.br/en/article/hollow-knight-silksong-simple-keys-locations-doors/)), lieux des boss (Les Abysses, Tour Corallienne) ; coins de pêche de [HollowSilk](https://hollowsilk.gg/silksong/reelbugs/), comparés Reelbug par Reelbug ; zones des ennemis sur leurs fiches HollowSilk (Wraith, Drapefly, Drapemite, Giant Drapemite)
 
 ## Sauvegardes
 
