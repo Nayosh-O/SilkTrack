@@ -133,8 +133,9 @@ Aucun bug bloquant connu. Limites actuelles des données :
   `Curve Claws Upgraded`, `Mosscreep Tool 2`, `WebShot Forge`, `WebShot Architect`, `Shell Satchel`.
 - Outils : 8 sans nom ni lieu en français (les 5 du DLC, Longclaw, Needle Phial, Snare Setter) ; lieu
   de Courbefaux seulement en anglais. Noms et lieux anglais complets (HollowSilk).
-- Améliorations : noms, textes et 4 noms de section (Needle, Tool Pouch, Crafting Kit, Spool Fragments)
-  en anglais seulement. Lieu sans nom français : Grand Gate.
+- Améliorations : textes « comment l'obtenir » en anglais seulement. Noms français composés d'un nom officiel et
+  d'un numéro ou d'un lieu (« Sac à outils #1 », « Médaillon de Souvenir · Clochelle »). Lieu sans nom
+  français : Grand Gate.
 - L'icône de l'application est provisoire.
 
 ## Prochaines étapes
