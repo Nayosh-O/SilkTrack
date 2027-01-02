@@ -7,6 +7,7 @@ et montre la progression du joueur. Dépôt public : `Nayosh-O/SilkTrack`.
 
 ## Règles de travail
 
+- Toujours répondre en français, même quand le code, les commandes ou les sources sont en anglais.
 - Ne rien ajouter qui n'a pas été demandé : proposer d'abord, attendre l'accord.
 - Avancer étape par étape. S'il manque une information, la demander.
 - Ne jamais ouvrir une sauvegarde en écriture.
