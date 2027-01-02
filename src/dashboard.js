@@ -135,6 +135,16 @@ function renderCategories() {
 // Filtres et listes déroulantes propres à la catégorie affichée.
 function renderControls() {
   const entries = categories[current]?.entries ?? [];
+  // Les quêtes ont leurs propres filtres et leur propre vue.
+  const quests = isQuestCategory(categories[current]);
+  dashboardView.classList.toggle("wide", quests);
+  questControls.hidden = !quests;
+  filtersBar.hidden = quests;
+  if (quests) {
+    selects.hidden = true;
+    renderQuestControls(entries);
+    return;
+  }
   const journal = entries.some((e) => e.journal);
   filtersBar.replaceChildren(
     ...(journal ? JOURNAL_FILTERS : FILTERS).map(([value, key]) => {
@@ -189,6 +199,11 @@ function countText(category) {
 function renderEntries() {
   const count = document.getElementById("category-count");
   const category = categories[current];
+  const quests = isQuestCategory(category);
+  entryList.hidden = quests;
+  questView.hidden = !quests;
+  // La barre de progression des quêtes donne déjà le total.
+  count.hidden = quests;
   if (!category) {
     count.textContent = "";
     entryList.replaceChildren();
@@ -197,6 +212,10 @@ function renderEntries() {
   count.textContent = countText(category);
 
   const query = simplify(searchInput.value.trim());
+  if (quests) {
+    renderQuests(category.entries, query);
+    return;
+  }
   const visible = category.entries.filter((entry) => {
     if (filter === "obtained" && !entry.obtained) return false;
     if (filter === "missing" && entry.obtained) return false;

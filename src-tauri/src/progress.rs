@@ -1,6 +1,6 @@
 //! Catégories du tableau de bord, décrites dans `data/` (intégré à la compilation).
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::LazyLock;
 
 use serde::{Deserialize, Serialize};
@@ -31,6 +31,28 @@ pub struct Entry {
     pub color: Option<String>,
     /// Faux pour un élément qui ne compte pas dans les 100 % du jeu.
     pub counted: bool,
+    /// Fiche de la quête, pour les quêtes.
+    pub quest: Option<QuestSheet>,
+}
+
+/// Fiche d'une quête ; un champ absent n'est pas connu.
+#[derive(Serialize)]
+pub struct QuestSheet {
+    /// `main`, `side` ou `wish`.
+    pub kind: String,
+    /// Type dans la langue choisie.
+    pub kind_name: String,
+    pub act: u8,
+    pub area: String,
+    pub giver: Option<String>,
+    pub goal: Option<String>,
+    pub needs: Vec<String>,
+    pub reward: Option<String>,
+    pub note: Option<String>,
+    /// La quête peut être manquée.
+    pub missable: bool,
+    /// La quête n'existe qu'en mode Âme d'acier.
+    pub steel: bool,
 }
 
 /// Contenu de la fiche d'un ennemi ou d'un boss ; un champ absent n'est pas connu.
@@ -178,6 +200,43 @@ enum Rule {
     Flag(String),
     /// Ennemi tué au moins une fois d'après le journal de chasse.
     Kill(String),
+    /// Quête terminée (`QuestCompletionData`), par son nom interne.
+    Quest(String),
+}
+
+impl Rule {
+    fn met(&self, save: &Value, quests: &HashSet<&str>) -> bool {
+        match self {
+            Rule::Flag(key) => parse::flag(save, key),
+            Rule::Kill(name) => parse::kills(save, name) > 0,
+            Rule::Quest(name) => quests.contains(name.as_str()),
+        }
+    }
+}
+
+#[derive(Deserialize)]
+struct Quest {
+    /// La quête est terminée dès qu'une des règles est vraie.
+    rules: Vec<Rule>,
+    name: Text,
+    /// `main`, `side` ou `wish`.
+    #[serde(rename = "type")]
+    kind: String,
+    act: u8,
+    /// Nom d'un lieu de `data/places.json`.
+    area: String,
+    giver: Option<Text>,
+    goal: Option<Text>,
+    #[serde(default)]
+    needs: Vec<Text>,
+    reward: Option<Text>,
+    note: Option<Text>,
+    #[serde(default)]
+    dlc: bool,
+    #[serde(default)]
+    missable: bool,
+    #[serde(default)]
+    steel: bool,
 }
 
 static REELBUGS: LazyLock<Vec<Reelbug>> = LazyLock::new(|| {
@@ -196,6 +255,10 @@ static ENEMIES: LazyLock<Vec<Enemy>> = LazyLock::new(|| {
 
 static TOOLS: LazyLock<Vec<Tool>> = LazyLock::new(|| {
     serde_json::from_str(include_str!("../../data/tools.json")).expect("data/tools.json invalide")
+});
+
+static QUESTS: LazyLock<Vec<Quest>> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("../../data/quests.json")).expect("data/quests.json invalide")
 });
 
 /// Chiffres des fiches, par nom interne.
@@ -221,6 +284,7 @@ pub fn categories(save: &Value, lang: Lang) -> Vec<Category> {
         category("category.bosses", bosses(save, lang)),
         category("category.enemies", enemies(save, lang)),
         category("category.tools", tools(save, lang)),
+        category("category.quests", quests(save, lang)),
     ]
 }
 
@@ -248,11 +312,55 @@ pub fn texts() -> impl Iterator<Item = &'static Text> {
             .chain(&t.note)
             .chain(upgrade)
     });
+    let quests = QUESTS.iter().flat_map(|q| {
+        std::iter::once(&q.name)
+            .chain(&q.giver)
+            .chain(&q.goal)
+            .chain(&q.needs)
+            .chain(&q.reward)
+            .chain(&q.note)
+    });
     reelbugs
         .chain(bosses)
         .chain(enemies)
         .chain(sheets)
         .chain(tools)
+        .chain(quests)
+}
+
+fn quests(save: &Value, lang: Lang) -> Vec<Entry> {
+    let completed = parse::completed_quests(save);
+    let text = |field: &Option<Text>| field.as_ref().map(|t| t.get(lang));
+    QUESTS
+        .iter()
+        .map(|quest| {
+            let area = i18n::place(&quest.area, lang);
+            Entry {
+                name: quest.name.get(lang),
+                obtained: quest.rules.iter().any(|rule| rule.met(save, &completed)),
+                details: Vec::new(),
+                journal: None,
+                zones: vec![area.clone()],
+                dlc: quest.dlc,
+                stats: None,
+                color: None,
+                counted: true,
+                quest: Some(QuestSheet {
+                    kind: quest.kind.clone(),
+                    kind_name: i18n::ui(&format!("quest.type.{}", quest.kind), lang),
+                    act: quest.act,
+                    area,
+                    giver: text(&quest.giver),
+                    goal: text(&quest.goal),
+                    needs: quest.needs.iter().map(|need| need.get(lang)).collect(),
+                    reward: text(&quest.reward),
+                    note: text(&quest.note),
+                    missable: quest.missable,
+                    steel: quest.steel,
+                }),
+            }
+        })
+        .collect()
 }
 
 /// Un outil amélioré prend le nom de son amélioration.
@@ -299,6 +407,7 @@ fn tools(save: &Value, lang: Lang) -> Vec<Entry> {
                 stats: None,
                 color: Some(tool.color.get(lang)),
                 counted: tool.counted,
+                quest: None,
             }
         })
         .collect()
@@ -318,6 +427,7 @@ fn reelbugs(save: &Value, lang: Lang) -> Vec<Entry> {
             stats: None,
             color: None,
             counted: true,
+            quest: None,
         })
         .collect()
 }
@@ -343,14 +453,12 @@ fn by_lure(spots: &[Spot], lang: Lang) -> Vec<Detail> {
 }
 
 fn bosses(save: &Value, lang: Lang) -> Vec<Entry> {
+    let quests = parse::completed_quests(save);
     BOSSES
         .iter()
         .map(|boss| Entry {
             name: boss.name.get(lang),
-            obtained: boss.rules.iter().any(|rule| match rule {
-                Rule::Flag(key) => parse::flag(save, key),
-                Rule::Kill(name) => parse::kills(save, name) > 0,
-            }),
+            obtained: boss.rules.iter().any(|rule| rule.met(save, &quests)),
             details: boss
                 .place
                 .iter()
@@ -365,6 +473,7 @@ fn bosses(save: &Value, lang: Lang) -> Vec<Entry> {
             stats: Some(boss_stats(save, boss, lang)),
             color: None,
             counted: true,
+            quest: None,
         })
         .collect()
 }
@@ -379,7 +488,7 @@ fn boss_stats(save: &Value, boss: &Boss, lang: Lang) -> Stats {
     // Un boss détecté par un drapeau n'a pas de compteur à lui.
     stats.kills = boss.rules.iter().find_map(|rule| match rule {
         Rule::Kill(name) => Some(parse::kills(save, name)),
-        Rule::Flag(_) => None,
+        Rule::Flag(_) | Rule::Quest(_) => None,
     });
     stats
 }
@@ -417,6 +526,7 @@ fn enemies(save: &Value, lang: Lang) -> Vec<Entry> {
                 ),
                 color: None,
                 counted: true,
+                quest: None,
             }
         })
         .collect()
@@ -463,7 +573,50 @@ mod tests {
             .into_iter()
             .map(|c| c.name)
             .collect();
-        assert_eq!(names, ["Reelbugs", "Bosses", "Enemies", "Tools"]);
+        assert_eq!(names, ["Reelbugs", "Bosses", "Enemies", "Tools", "Quests"]);
+    }
+
+    #[test]
+    fn finishes_a_quest_from_the_save_a_flag_or_a_kill() {
+        let save = json!({ "playerData": {
+            "HasMelodyConductor": true,
+            "QuestCompletionData": { "savedData": [
+                { "Name": "Journal", "Data": { "IsCompleted": true } },
+                { "Name": "Fine Pins", "Data": { "IsCompleted": false } }
+            ]},
+            "EnemyJournalKillData": { "list": [
+                { "Name": "Lost Lace", "Record": { "Kills": 1 } }
+            ]}
+        }});
+        let list = quests(&save, Lang::En);
+        assert_eq!(list.len(), 85);
+        assert_eq!(
+            obtained(&list),
+            ["Last Dive", "Conductor's Melody", "Bugs of Pharloom"]
+        );
+    }
+
+    #[test]
+    fn describes_every_quest_in_english() {
+        for entry in quests(&json!({}), Lang::En) {
+            let quest = entry.quest.unwrap();
+            assert!(!entry.name.ends_with(" *"), "{}", entry.name);
+            assert!(!quest.area.ends_with(" *"), "{}", quest.area);
+            assert!(!quest.kind_name.starts_with("quest."), "{}", quest.kind);
+            assert!((1..=3).contains(&quest.act), "{}", entry.name);
+        }
+    }
+
+    #[test]
+    fn names_each_quest_once() {
+        let mut seen = HashSet::new();
+        for quest in QUESTS.iter() {
+            assert!(
+                seen.insert(quest.name.get(Lang::En)),
+                "{}",
+                quest.name.get(Lang::En)
+            );
+        }
     }
 
     #[test]
@@ -511,7 +664,8 @@ mod tests {
         let spots = REELBUGS
             .iter()
             .flat_map(|r| r.spots.iter().map(|s| &s.place));
-        for name in zones.chain(spots) {
+        let areas = QUESTS.iter().map(|q| &q.area);
+        for name in zones.chain(spots).chain(areas) {
             assert!(i18n::is_place(name), "{name}");
         }
     }

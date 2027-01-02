@@ -37,9 +37,27 @@
         <option value="dlc" data-i18n="dlc.dlc">DLC</option>
       </select>
     </div>
+    <div id="quest-controls" hidden>
+      <div class="quest-progress"><div class="bar"><i id="quest-bar"></i></div><span id="quest-count"></span></div>
+      <div class="quest-filters">
+        <span class="muted" data-i18n="quest.group_by">Grouper par</span>
+        <div class="actions" id="quest-group">
+          <button type="button" data-group="act" data-i18n="quest.group.act">Acte</button>
+          <button type="button" data-group="area" data-i18n="quest.group.area">Zone</button>
+        </div>
+        <select id="quest-type" data-i18n-label="filter.type"></select>
+        <select id="quest-area" data-i18n-label="filter.zone"></select>
+        <select id="quest-act" data-i18n-label="quest.group.act"></select>
+        <label class="check"><input type="checkbox" id="quest-hide"> <span data-i18n="quest.hide_finished">Masquer les terminées</span></label>
+      </div>
+    </div>
     <input type="search" id="search" placeholder="Rechercher" aria-label="Rechercher" data-i18n-placeholder="search" data-i18n-label="search">
     <p id="dashboard-message" hidden></p>
     <ul id="entries"></ul>
+    <div id="quest-view" hidden>
+      <div id="quest-list"></div>
+      <aside id="quest-panel"></aside>
+    </div>
   </main>
   <dialog id="sheet" aria-labelledby="sheet-name">
     <h2 id="sheet-name"></h2>
@@ -51,6 +69,7 @@
   </dialog>
   <script src="i18n.js"></script>
   <script src="dashboard.js"></script>
+  <script src="quests.js"></script>
   <script src="slots.js"></script>
 </body>
 </html>
