@@ -107,8 +107,11 @@ function renderFleas(entries, query) {
   const shown = filterFleas(entries, query, fleaHide.checked);
   // Les compteurs des groupes ignorent « Masquer les trouvées ».
   const counted = filterFleas(entries, query, false);
+  const groups = groupFleas(shown);
+  // La sélection est choisie avant les lignes, pour que la première soit marquée.
+  if (!shown.some((e) => e.name === fleaSelected)) fleaSelected = groups[0]?.entries[0].name ?? null;
   fleaList.replaceChildren(
-    ...groupFleas(shown).map((group) => {
+    ...groups.map((group) => {
       const section = element("section");
       const all = counted.filter((e) => fleaGroupTitle(e) === group.title);
       const found = all.filter((e) => e.obtained).length;
@@ -120,7 +123,6 @@ function renderFleas(entries, query) {
       return section;
     }),
   );
-  if (!shown.some((e) => e.name === fleaSelected)) fleaSelected = shown[0]?.name ?? null;
   renderFleaPanel(entries.find((e) => e.name === fleaSelected));
 }
 

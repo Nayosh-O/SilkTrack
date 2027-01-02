@@ -91,10 +91,11 @@ function renderReelbugs(entries, query) {
     (entry) => !(reelbugHide.checked && entry.obtained) && reelbugText(entry).includes(query),
   );
   document.getElementById("reelbug-shown").textContent = t("reelbug.shown", shown.length);
+  // La sélection est choisie avant les lignes, pour que la première soit marquée.
+  if (!shown.some((e) => e.name === reelbugSelected)) reelbugSelected = shown[0]?.name ?? null;
   const list = element("ul");
   list.append(...shown.map(reelbugRow));
   reelbugList.replaceChildren(list);
-  if (!shown.some((e) => e.name === reelbugSelected)) reelbugSelected = shown[0]?.name ?? null;
   renderReelbugPanel(entries.find((e) => e.name === reelbugSelected));
 }
 
