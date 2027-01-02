@@ -32,6 +32,7 @@ data/                   données du jeu
   enemies.json          217 ennemis : id interne, victoires requises, zones, DLC
   enemy_stats.json      fiches des ennemis (clé : id interne)
   places.json           noms des lieux, dans chaque langue
+  quests.json           85 quêtes : règles de détection, type, acte, zone, fiche (anglais seulement)
   reelbugs.json         60 Reelbugs : lieux et leurres
   tools.json            58 outils : identifiants internes, couleur, lieu, DLC
   ui.json               textes de l'interface, dans chaque langue
@@ -40,6 +41,7 @@ src/                    interface
   i18n.js               liste des langues, textes de l'interface (t)
   slots.js              écran des 4 emplacements
   dashboard.js          catégories, filtres, recherche, fiches
+  quests.js             quêtes : liste groupée par acte ou zone, filtres, fiche à droite
 src-tauri/src/
   commands.rs           commandes appelées par l'interface
   i18n.rs               langues, textes {fr, en}, lieux, pourcentage de traduction
@@ -47,7 +49,7 @@ src-tauri/src/
   zones.rs              lieu de la sauvegarde, d'après zones.json
   save/decode.rs        .dat vers JSON
   save/locate.rs        trouve les dossiers et les emplacements
-  save/parse.rs         lit les valeurs (profil, drapeaux, victoires)
+  save/parse.rs         lit les valeurs (profil, drapeaux, victoires, quêtes)
   save/watch.rs         surveille le dossier
 ```
 
@@ -63,6 +65,8 @@ src-tauri/src/
 - **Reelbugs :** obtenu = pêché, même non déposé.
 - **Outils :** obtenu = `IsUnlocked` dans `playerData.Tools`, même caché (`IsHidden`). Une amélioration
   (`upgrade`) change le nom affiché. Les outils `"counted": false` ne comptent pas dans les 100 %.
+- **Quêtes :** terminée = `IsCompleted` dans `playerData.QuestCompletionData`, ou un drapeau (mélodies,
+  cœurs), ou une victoire (Last Dive : Lost Lace, car la quête reste non terminée après la fin du jeu).
 - **Renommer un boss :** changer son nom dans `bosses.json` et dans `boss_stats.json` (clé : nom français).
 
 ## Commandes
@@ -93,6 +97,7 @@ cargo clippy --all-targets -- -D warnings
 - Catégories Reelbugs, Boss et Ennemis (découvert / complété, filtres par zone et DLC)
 - Fiche au clic pour les ennemis et les boss
 - Catégorie Outils : couleurs, nom amélioré, outils hors 100 %, filtres couleur et DLC
+- Catégorie Quêtes : 85 quêtes (HollowSilk), groupées par acte ou zone, filtres, fiche à droite
 
 ## Problèmes connus
 
@@ -110,6 +115,12 @@ Aucun bug bloquant connu. Limites actuelles des données :
 - Capitaine Sang-Bleu : récompense du second combat inconnue.
 - Le second combat contre Lace n'est pas une entrée séparée.
 - Salvation Invoquée n'existe qu'en mode Âme d'acier : « Manquant » sur une partie normale.
+- Quêtes : clés jamais vues dans une sauvegarde : `Bay Donation 2`, `Huntress Quest Runt`,
+  `Courier Delivery Songclave`, `Courier Delivery Fleatopia`, `Courier Delivery Fixer`, `Steel Sentinel Pt2`.
+- Quêtes : clés déduites (absentes de la table de HollowSilk) : Silk and Soul (`Soul Snare`), Strength of
+  the Sea (`Bay Crest Pt3`), Sea of Sorrow (`Bay Final Treasure Final`), The Forgotten Sea (`Courier Bay Access`).
+- Quêtes : Broodfeast et Runtfeast s'excluent et A Vassal Lost n'existe qu'en Âme d'acier : 85 / 85 est
+  impossible. Textes des quêtes en anglais seulement ; Rebuilding the Bay n'a pas de fiche.
 - Outils : clés jamais vues dans une sauvegarde : `Brolly Spike`, `Quick Sling`, `Deep Pearl`,
   `Curve Claws Upgraded`, `Mosscreep Tool 2`, `WebShot Forge`, `WebShot Architect`, `Shell Satchel`.
 - Outils : 8 sans nom ni lieu en français (les 5 du DLC, Longclaw, Needle Phial, Snare Setter) ; lieu
@@ -118,7 +129,7 @@ Aucun bug bloquant connu. Limites actuelles des données :
 
 ## Prochaines étapes
 
-1. Catégories restantes : quêtes, améliorations, compétences de soie (ordre à choisir)
+1. Catégories restantes : améliorations, compétences de soie (ordre à choisir)
 2. Sélection ou glisser-déposer d'un fichier de sauvegarde
 3. Carte interactive des éléments manquants et de leurs prérequis, sur la vraie carte du jeu
 4. Images dans les fiches (reportées, jamais dans le dépôt public)

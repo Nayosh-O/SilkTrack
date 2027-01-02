@@ -75,6 +75,17 @@ pub fn unlocked_tools(save: &Value) -> HashSet<&str> {
         .collect()
 }
 
+/// Noms internes des quêtes terminées (`QuestCompletionData`, `IsCompleted`).
+pub fn completed_quests(save: &Value) -> HashSet<&str> {
+    save["playerData"]["QuestCompletionData"]["savedData"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|quest| quest["Data"]["IsCompleted"].as_bool() == Some(true))
+        .filter_map(|quest| quest["Name"].as_str())
+        .collect()
+}
+
 /// Booléen de `playerData` ; faux s'il est absent.
 pub fn flag(save: &Value, key: &str) -> bool {
     save["playerData"][key].as_bool().unwrap_or(false)
@@ -140,6 +151,15 @@ mod tests {
             unlocked_tools(&save),
             HashSet::from(["Compass", "Dazzle Bind"])
         );
+    }
+
+    #[test]
+    fn keeps_only_completed_quests() {
+        let save = json!({ "playerData": { "QuestCompletionData": { "savedData": [
+            { "Name": "Journal", "Data": { "IsAccepted": true, "IsCompleted": true } },
+            { "Name": "Fine Pins", "Data": { "IsAccepted": true, "IsCompleted": false } }
+        ]}}});
+        assert_eq!(completed_quests(&save), HashSet::from(["Journal"]));
     }
 
     #[test]
