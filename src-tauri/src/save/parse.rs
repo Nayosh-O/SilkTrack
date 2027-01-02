@@ -86,6 +86,23 @@ pub fn completed_quests(save: &Value) -> HashSet<&str> {
         .collect()
 }
 
+/// Nombre entier de `playerData` ; zéro s'il est absent.
+pub fn number(save: &Value, key: &str) -> u64 {
+    save["playerData"][key].as_u64().unwrap_or(0)
+}
+
+/// Objet d'une salle déjà pris ou activé (`sceneData.persistentBools`) ; faux s'il est absent.
+pub fn scene_flag(save: &Value, scene: &str, id: &str) -> bool {
+    save["sceneData"]["persistentBools"]["serializedList"]
+        .as_array()
+        .and_then(|list| {
+            list.iter()
+                .find(|item| item["SceneName"] == scene && item["ID"] == id)
+        })
+        .and_then(|item| item["Value"].as_bool())
+        .unwrap_or(false)
+}
+
 /// Booléen de `playerData` ; faux s'il est absent.
 pub fn flag(save: &Value, key: &str) -> bool {
     save["playerData"][key].as_bool().unwrap_or(false)
@@ -160,6 +177,17 @@ mod tests {
             { "Name": "Fine Pins", "Data": { "IsAccepted": true, "IsCompleted": false } }
         ]}}});
         assert_eq!(completed_quests(&save), HashSet::from(["Journal"]));
+    }
+
+    #[test]
+    fn reads_a_room_object() {
+        let save = json!({ "sceneData": { "persistentBools": { "serializedList": [
+            { "SceneName": "Crawl_02", "ID": "Heart Piece", "Value": true },
+            { "SceneName": "Peak_04c", "ID": "Heart Piece", "Value": false }
+        ]}}});
+        assert!(scene_flag(&save, "Crawl_02", "Heart Piece"));
+        assert!(!scene_flag(&save, "Peak_04c", "Heart Piece"));
+        assert!(!scene_flag(&save, "Dock_08", "Heart Piece"));
     }
 
     #[test]

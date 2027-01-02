@@ -51,12 +51,22 @@
         <label class="check"><input type="checkbox" id="quest-hide"> <span data-i18n="quest.hide_finished">Masquer les terminées</span></label>
       </div>
     </div>
+    <div id="upgrade-controls" hidden>
+      <select id="upgrade-section" data-i18n-label="category.upgrades"></select>
+      <label class="check"><input type="checkbox" id="upgrade-hide"> <span data-i18n="upgrade.hide_found">Masquer les trouvés</span></label>
+      <span class="muted" id="upgrade-shown"></span>
+    </div>
     <input type="search" id="search" placeholder="Rechercher" aria-label="Rechercher" data-i18n-placeholder="search" data-i18n-label="search">
     <p id="dashboard-message" hidden></p>
     <ul id="entries"></ul>
-    <div id="quest-view" hidden>
-      <div id="quest-list"></div>
-      <aside id="quest-panel"></aside>
+    <div id="quest-view" class="split" hidden>
+      <div id="quest-list" class="split-list"></div>
+      <aside id="quest-panel" class="split-panel"></aside>
+    </div>
+    <ul id="upgrade-grid" hidden></ul>
+    <div id="upgrade-view" class="split" hidden>
+      <div id="upgrade-list" class="split-list"></div>
+      <aside id="upgrade-panel" class="split-panel"></aside>
     </div>
   </main>
   <dialog id="sheet" aria-labelledby="sheet-name">
@@ -70,6 +80,7 @@
   <script src="i18n.js"></script>
   <script src="dashboard.js"></script>
   <script src="quests.js"></script>
+  <script src="upgrades.js"></script>
   <script src="slots.js"></script>
 </body>
 </html>

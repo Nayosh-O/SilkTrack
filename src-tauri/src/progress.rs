@@ -33,6 +33,23 @@ pub struct Entry {
     pub counted: bool,
     /// Fiche de la quête, pour les quêtes.
     pub quest: Option<QuestSheet>,
+    /// Fiche de l'amélioration, pour les améliorations.
+    pub upgrade: Option<UpgradeSheet>,
+}
+
+/// Fiche d'une amélioration ; un champ absent n'est pas connu.
+#[derive(Serialize)]
+pub struct UpgradeSheet {
+    /// Clé de la sous-catégorie : `needle`, `mask`…
+    pub section: String,
+    pub section_name: String,
+    pub act: u8,
+    pub area: String,
+    /// `merchant`, `wish` ou `world`.
+    pub source: String,
+    pub source_name: String,
+    pub how: Option<String>,
+    pub needs: Vec<String>,
 }
 
 /// Fiche d'une quête ; un champ absent n'est pas connu.
@@ -202,6 +219,10 @@ enum Rule {
     Kill(String),
     /// Quête terminée (`QuestCompletionData`), par son nom interne.
     Quest(String),
+    /// Nombre de `playerData` au moins égal à la valeur : `["nailUpgrades", 2]`.
+    Min(String, u64),
+    /// Objet d'une salle déjà pris : `["Crawl_02", "Heart Piece"]`.
+    Scene(String, String),
 }
 
 impl Rule {
@@ -210,8 +231,33 @@ impl Rule {
             Rule::Flag(key) => parse::flag(save, key),
             Rule::Kill(name) => parse::kills(save, name) > 0,
             Rule::Quest(name) => quests.contains(name.as_str()),
+            Rule::Min(key, value) => parse::number(save, key) >= *value,
+            Rule::Scene(scene, id) => parse::scene_flag(save, scene, id),
         }
     }
+}
+
+/// Sous-catégorie des améliorations : aiguille, fragments de masque…
+#[derive(Deserialize)]
+struct UpgradeSection {
+    key: String,
+    name: Text,
+    items: Vec<UpgradeItem>,
+}
+
+#[derive(Deserialize)]
+struct UpgradeItem {
+    /// L'amélioration est obtenue dès qu'une des règles est vraie.
+    rules: Vec<Rule>,
+    name: Text,
+    act: u8,
+    /// Nom d'un lieu de `data/places.json`.
+    area: String,
+    /// `merchant`, `wish` ou `world`.
+    source: String,
+    how: Option<Text>,
+    #[serde(default)]
+    needs: Vec<Text>,
 }
 
 #[derive(Deserialize)]
@@ -261,6 +307,11 @@ static QUESTS: LazyLock<Vec<Quest>> = LazyLock::new(|| {
     serde_json::from_str(include_str!("../../data/quests.json")).expect("data/quests.json invalide")
 });
 
+static UPGRADES: LazyLock<Vec<UpgradeSection>> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("../../data/upgrades.json"))
+        .expect("data/upgrades.json invalide")
+});
+
 /// Chiffres des fiches, par nom interne.
 static ENEMY_STATS: LazyLock<HashMap<String, Sheet>> = LazyLock::new(|| {
     serde_json::from_str(include_str!("../../data/enemy_stats.json"))
@@ -285,6 +336,7 @@ pub fn categories(save: &Value, lang: Lang) -> Vec<Category> {
         category("category.enemies", enemies(save, lang)),
         category("category.tools", tools(save, lang)),
         category("category.quests", quests(save, lang)),
+        category("category.upgrades", upgrades(save, lang)),
     ]
 }
 
@@ -320,12 +372,20 @@ pub fn texts() -> impl Iterator<Item = &'static Text> {
             .chain(&q.reward)
             .chain(&q.note)
     });
+    let upgrades = UPGRADES.iter().flat_map(|section| {
+        std::iter::once(&section.name).chain(section.items.iter().flat_map(|item| {
+            std::iter::once(&item.name)
+                .chain(&item.how)
+                .chain(&item.needs)
+        }))
+    });
     reelbugs
         .chain(bosses)
         .chain(enemies)
         .chain(sheets)
         .chain(tools)
         .chain(quests)
+        .chain(upgrades)
 }
 
 fn quests(save: &Value, lang: Lang) -> Vec<Entry> {
@@ -357,6 +417,41 @@ fn quests(save: &Value, lang: Lang) -> Vec<Entry> {
                     note: text(&quest.note),
                     missable: quest.missable,
                     steel: quest.steel,
+                }),
+                upgrade: None,
+            }
+        })
+        .collect()
+}
+
+/// Toutes les améliorations à la suite ; l'interface les range par sous-catégorie.
+fn upgrades(save: &Value, lang: Lang) -> Vec<Entry> {
+    let completed = parse::completed_quests(save);
+    UPGRADES
+        .iter()
+        .flat_map(|section| section.items.iter().map(move |item| (section, item)))
+        .map(|(section, item)| {
+            let area = i18n::place(&item.area, lang);
+            Entry {
+                name: item.name.get(lang),
+                obtained: item.rules.iter().any(|rule| rule.met(save, &completed)),
+                details: Vec::new(),
+                journal: None,
+                zones: vec![area.clone()],
+                dlc: false,
+                stats: None,
+                color: None,
+                counted: true,
+                quest: None,
+                upgrade: Some(UpgradeSheet {
+                    section: section.key.clone(),
+                    section_name: section.name.get(lang),
+                    act: item.act,
+                    area,
+                    source: item.source.clone(),
+                    source_name: i18n::ui(&format!("upgrade.source.{}", item.source), lang),
+                    how: item.how.as_ref().map(|how| how.get(lang)),
+                    needs: item.needs.iter().map(|need| need.get(lang)).collect(),
                 }),
             }
         })
@@ -408,6 +503,7 @@ fn tools(save: &Value, lang: Lang) -> Vec<Entry> {
                 color: Some(tool.color.get(lang)),
                 counted: tool.counted,
                 quest: None,
+                upgrade: None,
             }
         })
         .collect()
@@ -428,6 +524,7 @@ fn reelbugs(save: &Value, lang: Lang) -> Vec<Entry> {
             color: None,
             counted: true,
             quest: None,
+            upgrade: None,
         })
         .collect()
 }
@@ -474,6 +571,7 @@ fn bosses(save: &Value, lang: Lang) -> Vec<Entry> {
             color: None,
             counted: true,
             quest: None,
+            upgrade: None,
         })
         .collect()
 }
@@ -488,7 +586,7 @@ fn boss_stats(save: &Value, boss: &Boss, lang: Lang) -> Stats {
     // Un boss détecté par un drapeau n'a pas de compteur à lui.
     stats.kills = boss.rules.iter().find_map(|rule| match rule {
         Rule::Kill(name) => Some(parse::kills(save, name)),
-        Rule::Flag(_) | Rule::Quest(_) => None,
+        _ => None,
     });
     stats
 }
@@ -527,6 +625,7 @@ fn enemies(save: &Value, lang: Lang) -> Vec<Entry> {
                 color: None,
                 counted: true,
                 quest: None,
+                upgrade: None,
             }
         })
         .collect()
@@ -573,7 +672,55 @@ mod tests {
             .into_iter()
             .map(|c| c.name)
             .collect();
-        assert_eq!(names, ["Reelbugs", "Bosses", "Enemies", "Tools", "Quests"]);
+        assert_eq!(
+            names,
+            ["Reelbugs", "Bosses", "Enemies", "Tools", "Quests", "Upgrades"]
+        );
+    }
+
+    #[test]
+    fn obtains_upgrades_from_a_number_a_room_or_a_quest() {
+        let save = json!({
+            "playerData": {
+                "nailUpgrades": 2,
+                "QuestCompletionData": { "savedData": [
+                    { "Name": "Beastfly Hunt", "Data": { "IsCompleted": true } }
+                ]}
+            },
+            "sceneData": { "persistentBools": { "serializedList": [
+                { "SceneName": "Crawl_02", "ID": "Heart Piece", "Value": true }
+            ]}}
+        });
+        let list = upgrades(&save, Lang::En);
+        assert_eq!(list.len(), 73);
+        assert_eq!(
+            obtained(&list),
+            [
+                "Sharpened Needle",
+                "Shining Needle",
+                "Mask Shard #2",
+                "Mask Shard #7"
+            ]
+        );
+    }
+
+    #[test]
+    fn splits_the_upgrades_into_six_sections() {
+        let sizes: Vec<(&str, usize)> = UPGRADES
+            .iter()
+            .map(|s| (s.key.as_str(), s.items.len()))
+            .collect();
+        assert_eq!(
+            sizes,
+            [
+                ("needle", 4),
+                ("pouch", 4),
+                ("kit", 4),
+                ("mask", 20),
+                ("spool", 18),
+                ("locket", 23)
+            ]
+        );
     }
 
     #[test]
@@ -665,7 +812,10 @@ mod tests {
             .iter()
             .flat_map(|r| r.spots.iter().map(|s| &s.place));
         let areas = QUESTS.iter().map(|q| &q.area);
-        for name in zones.chain(spots).chain(areas) {
+        let upgrades = UPGRADES
+            .iter()
+            .flat_map(|s| s.items.iter().map(|i| &i.area));
+        for name in zones.chain(spots).chain(areas).chain(upgrades) {
             assert!(i18n::is_place(name), "{name}");
         }
     }
