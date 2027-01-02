@@ -37,6 +37,17 @@ pub struct Entry {
     pub upgrade: Option<UpgradeSheet>,
     /// Fiche du Reelbug, pour les Reelbugs.
     pub reelbug: Option<ReelbugSheet>,
+    /// Fiche de la puce, pour les puces perdues.
+    pub flea: Option<FleaSheet>,
+}
+
+/// Fiche d'une puce perdue ; un champ absent n'est pas connu.
+#[derive(Serialize)]
+pub struct FleaSheet {
+    pub act: u8,
+    pub area: String,
+    pub how: Option<String>,
+    pub needs: Vec<String>,
 }
 
 /// Fiche d'un Reelbug : taille, difficulté, niveau de récompense et chances de pêche.
@@ -328,6 +339,24 @@ struct Quest {
     steel: bool,
 }
 
+#[derive(Deserialize)]
+struct Flea {
+    /// Booléen de `playerData` : vrai quand la puce est sauvée.
+    flag: String,
+    name: Text,
+    act: u8,
+    /// Nom d'un lieu de `data/places.json`.
+    area: String,
+    how: Option<Text>,
+    /// Une alternative s'écrit dans un seul texte : « Pas rapide ou Cape flottante ».
+    #[serde(default)]
+    needs: Vec<Text>,
+}
+
+static FLEAS: LazyLock<Vec<Flea>> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("../../data/fleas.json")).expect("data/fleas.json invalide")
+});
+
 static REELBUGS: LazyLock<Vec<Reelbug>> = LazyLock::new(|| {
     serde_json::from_str(include_str!("../../data/reelbugs.json"))
         .expect("data/reelbugs.json invalide")
@@ -380,6 +409,7 @@ pub fn categories(save: &Value, lang: Lang) -> Vec<Category> {
         category("category.tools", tools(save, lang)),
         category("category.quests", quests(save, lang)),
         category("category.upgrades", upgrades(save, lang)),
+        category("category.fleas", fleas(save, lang)),
     ]
 }
 
@@ -424,6 +454,9 @@ pub fn texts() -> impl Iterator<Item = &'static Text> {
                 .chain(&item.needs)
         }))
     });
+    let fleas = FLEAS
+        .iter()
+        .flat_map(|f| std::iter::once(&f.name).chain(&f.how).chain(&f.needs));
     reelbugs
         .chain(bosses)
         .chain(enemies)
@@ -431,6 +464,37 @@ pub fn texts() -> impl Iterator<Item = &'static Text> {
         .chain(tools)
         .chain(quests)
         .chain(upgrades)
+        .chain(fleas)
+}
+
+/// Une puce est trouvée quand son drapeau est vrai.
+fn fleas(save: &Value, lang: Lang) -> Vec<Entry> {
+    FLEAS
+        .iter()
+        .map(|flea| {
+            let area = i18n::place(&flea.area, lang);
+            Entry {
+                name: flea.name.get(lang),
+                obtained: parse::flag(save, &flea.flag),
+                details: Vec::new(),
+                journal: None,
+                zones: vec![area.clone()],
+                dlc: false,
+                stats: None,
+                color: None,
+                counted: true,
+                quest: None,
+                upgrade: None,
+                reelbug: None,
+                flea: Some(FleaSheet {
+                    act: flea.act,
+                    area,
+                    how: flea.how.as_ref().map(|how| how.get(lang)),
+                    needs: flea.needs.iter().map(|need| need.get(lang)).collect(),
+                }),
+            }
+        })
+        .collect()
 }
 
 fn quests(save: &Value, lang: Lang) -> Vec<Entry> {
@@ -465,6 +529,7 @@ fn quests(save: &Value, lang: Lang) -> Vec<Entry> {
                 }),
                 upgrade: None,
                 reelbug: None,
+                flea: None,
             }
         })
         .collect()
@@ -500,6 +565,7 @@ fn upgrades(save: &Value, lang: Lang) -> Vec<Entry> {
                     needs: item.needs.iter().map(|need| need.get(lang)).collect(),
                 }),
                 reelbug: None,
+                flea: None,
             }
         })
         .collect()
@@ -552,6 +618,7 @@ fn tools(save: &Value, lang: Lang) -> Vec<Entry> {
                 quest: None,
                 upgrade: None,
                 reelbug: None,
+                flea: None,
             }
         })
         .collect()
@@ -574,6 +641,7 @@ fn reelbugs(save: &Value, lang: Lang) -> Vec<Entry> {
             quest: None,
             upgrade: None,
             reelbug: Some(reelbug_sheet(reelbug, lang)),
+            flea: None,
         })
         .collect()
 }
@@ -634,6 +702,7 @@ fn bosses(save: &Value, lang: Lang) -> Vec<Entry> {
             quest: None,
             upgrade: None,
             reelbug: None,
+            flea: None,
         })
         .collect()
 }
@@ -689,6 +758,7 @@ fn enemies(save: &Value, lang: Lang) -> Vec<Entry> {
                 quest: None,
                 upgrade: None,
                 reelbug: None,
+                flea: None,
             }
         })
         .collect()
@@ -737,7 +807,15 @@ mod tests {
             .collect();
         assert_eq!(
             names,
-            ["Reelbugs", "Bosses", "Enemies", "Tools", "Quests", "Upgrades"]
+            [
+                "Reelbugs",
+                "Bosses",
+                "Enemies",
+                "Tools",
+                "Quests",
+                "Upgrades",
+                "Lost Fleas"
+            ]
         );
     }
 
@@ -935,8 +1013,60 @@ mod tests {
         let upgrades = UPGRADES
             .iter()
             .flat_map(|s| s.items.iter().map(|i| &i.area));
-        for name in zones.chain(spots).chain(areas).chain(upgrades) {
+        let fleas = FLEAS.iter().map(|f| &f.area);
+        for name in zones.chain(spots).chain(areas).chain(upgrades).chain(fleas) {
             assert!(i18n::is_place(name), "{name}");
+        }
+    }
+
+    #[test]
+    fn finds_a_flea_from_its_flag_only() {
+        let save = json!({ "playerData": {
+            "SavedFlea_Bone_06": true,
+            "SavedFlea_Dock_16": false
+        }});
+        let list = fleas(&save, Lang::En);
+        assert_eq!(list.len(), 30);
+        assert_eq!(obtained(&list), ["Lost Flea · The Marrow"]);
+    }
+
+    #[test]
+    fn finds_the_giant_flea_kratt_and_vog_from_their_own_flags() {
+        let save = json!({ "playerData": {
+            "tamedGiantFlea": true,
+            "CaravanLechReturnedToCaravan": true,
+            "MetTroupeHunterWild": true,
+            "uncagedGiantFlea": true,
+            "CaravanLechSaved": true
+        }});
+        assert_eq!(
+            obtained(&fleas(&save, Lang::En)),
+            [
+                "Lost Flea · Memorium (Giant Flea)",
+                "Lost Flea · Greymoor (Kratt)",
+                "Lost Flea · Putrified Ducts (Vog)"
+            ]
+        );
+    }
+
+    #[test]
+    fn describes_every_flea_in_english() {
+        for entry in fleas(&json!({}), Lang::En) {
+            let flea = entry.flea.unwrap();
+            let mut words = vec![entry.name, flea.how.unwrap_or_default()];
+            words.extend(flea.needs);
+            for word in words {
+                assert!(!word.ends_with(" *") && !word.is_empty(), "{word}");
+            }
+            assert!((1..=2).contains(&flea.act));
+        }
+    }
+
+    #[test]
+    fn uses_each_flea_flag_once() {
+        let mut seen = HashSet::new();
+        for flea in FLEAS.iter() {
+            assert!(seen.insert(&flea.flag), "{}", flea.flag);
         }
     }
 

@@ -4,7 +4,7 @@ Application PC (Windows / Steam) pour les joueurs de *Hollow Knight: Silksong* :
 du jeu pour montrer où on en est dans sa progression.
 
 > ⚠️ Projet en cours de développement : le tableau de bord suit pour l'instant les Reelbugs, les boss, les
-> ennemis, les outils, les quêtes et les améliorations. Les autres catégories et la carte interactive sont à venir.
+> ennemis, les outils, les quêtes, les améliorations et les puces perdues. Les autres catégories et la carte interactive sont à venir.
 
 **Contenu :**
 
@@ -26,9 +26,9 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
 | Écran de sélection des 4 emplacements, avec choix du dossier | ✅ En place |
 | Sélection ou glisser-déposer d'un fichier (`.dat` ou `.json`), d'un dossier | ✅ En place |
 | Actualisation automatique quand le jeu sauvegarde, ou par bouton | ✅ En place |
-| Progression globale (valeur du jeu) et par catégorie | ⏳ En cours (Reelbugs, boss, ennemis, outils, quêtes, améliorations) |
-| Listes obtenu / manquant, filtres et recherche | ⏳ En cours (Reelbugs, boss, ennemis, outils, quêtes, améliorations) |
-| Fiche détaillée des ennemis, des boss, des quêtes, des améliorations et des Reelbugs | ✅ En place |
+| Progression globale (valeur du jeu) et par catégorie | ⏳ En cours (Reelbugs, boss, ennemis, outils, quêtes, améliorations, puces perdues) |
+| Listes obtenu / manquant, filtres et recherche | ⏳ En cours (Reelbugs, boss, ennemis, outils, quêtes, améliorations, puces perdues) |
+| Fiche détaillée des ennemis, des boss, des quêtes, des améliorations, des Reelbugs et des puces perdues | ✅ En place |
 | Interface en français ou en anglais, avec l'avancement de chaque traduction | ⏳ En cours (interface traduite, données en français) |
 | Carte interactive des éléments manquants et de leurs prérequis | ⏳ Prévu |
 
@@ -53,6 +53,7 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
 │   ├── enemies.json         # les 217 ennemis : victoires requises et zones
 │   ├── boss_stats.json      # chiffres des fiches des boss
 │   ├── enemy_stats.json     # chiffres des fiches des ennemis
+│   ├── fleas.json           # les 30 puces perdues : zone, acte, prérequis, détection
 │   ├── places.json          # noms des lieux, en français et en anglais
 │   ├── quests.json          # les 85 quêtes : type, acte, zone, fiche, détection
 │   ├── reelbugs.json        # les 60 Reelbugs : taille, difficulté, récompense, chances de pêche
@@ -66,6 +67,7 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
 │   ├── i18n.js              # choix de la langue
 │   ├── slots.js             # écran de sélection d'un emplacement
 │   ├── dashboard.js         # tableau de bord de progression
+│   ├── fleas.js             # vue des puces perdues : liste groupée, filtres, fiche
 │   ├── quests.js            # vue des quêtes : liste groupée, filtres, fiche
 │   ├── reelbugs.js          # vue des Reelbugs : liste, chances de pêche par leurre
 │   └── upgrades.js          # vue des améliorations : grille des sections, liste, fiche
@@ -143,6 +145,14 @@ le bouton « Choisir un dossier » permet d'en prendre un autre. Choisir un empl
   noms du jeu dans chaque langue (modèle Localisation)
 - Noms français des Reelbugs et des leurres : [guide DailyGamer](https://dailygamer.com.br/fr/article/hollow-knight-silksong-sea-of-sorrow-fishing-linecaster-guide/)
 - Noms anglais des lieux : guides DailyGamer publiés en français et en anglais ([pêche](https://dailygamer.com.br/en/article/hollow-knight-silksong-sea-of-sorrow-fishing-linecaster-guide/), [acte 3](https://dailygamer.com.br/en/article/hollow-knight-silksong-how-to-unlock-act-3/), [clés simples](https://dailygamer.com.br/en/article/hollow-knight-silksong-simple-keys-locations-doors/)), lieux des boss (Les Abysses, Tour Corallienne) ; coins de pêche de [HollowSilk](https://hollowsilk.gg/silksong/reelbugs/), comparés Reelbug par Reelbug ; zones des ennemis sur leurs fiches HollowSilk (Wraith, Drapefly, Drapemite, Giant Drapemite)
+- Liste des puces perdues, drapeaux de sauvegarde et actes : `src/data/completion.json` de
+  [silksong-save-lab](https://github.com/IKInecro/silksong-save-lab) (repris de silksong-completionist) ;
+  associations contrôlées avec les marqueurs MapGenie de `src/data/map.json` (même dépôt)
+- Lieux des puces et façon de les atteindre : [HollowSilk](https://hollowsilk.gg/silksong/fleas/) ; textes écrits
+  pour SilkTrack, en français et en anglais
+- Prérequis des puces, gardés quand deux sources sont d'accord : silksong-completionist, HollowSilk,
+  [Fextralife](https://hollowknightsilksong.wiki.fextralife.com/Lost+Fleas),
+  [GamingBolt](https://gamingbolt.com/hollow-knight-silksong-guide-all-30-lost-flea-locations)
 
 ## Sauvegardes
 

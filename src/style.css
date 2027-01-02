@@ -235,7 +235,7 @@ select {
 
 .muted { color: var(--muted); }
 
-#quest-controls { display: flex; flex-direction: column; gap: 0.75rem; width: 100%; }
+#quest-controls, #flea-controls { display: flex; flex-direction: column; gap: 0.75rem; width: 100%; }
 
 .quest-progress { display: flex; align-items: center; gap: 1rem; }
 
@@ -243,11 +243,11 @@ select {
 
 .quest-progress .bar i { display: block; height: 100%; background: var(--accent); }
 
-#quest-count { color: var(--muted); white-space: nowrap; }
+#quest-count, #flea-count { color: var(--muted); white-space: nowrap; }
 
 .quest-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
 
-#quest-group button { padding: 0.45rem 1rem; }
+#quest-group button, #flea-group button { padding: 0.45rem 1rem; }
 
 .check { display: flex; align-items: center; gap: 0.4rem; margin-left: auto; cursor: pointer; }
 
