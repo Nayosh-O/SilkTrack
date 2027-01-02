@@ -57,7 +57,7 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
 │   ├── quests.json          # les 85 quêtes : type, acte, zone, fiche, détection
 │   ├── reelbugs.json        # les 60 Reelbugs, leurs lieux et leurres
 │   ├── tools.json           # les 58 outils : couleur, lieu, détection
-│   ├── upgrades.json        # les 73 améliorations en 6 sections : lieu, acte, détection
+│   ├── upgrades.json        # les 79 améliorations en 7 sections : lieu, acte, détection
 │   ├── ui.json              # textes de l'interface, en français et en anglais
 │   └── zones.json           # lieu de chaque zone (clé : mapZone/extraRestZone)
 ├── src                      # interface
@@ -133,8 +133,10 @@ le bouton « Choisir un dossier » permet d'en prendre un autre. Choisir un empl
 - Noms français et lieux des outils : [Millenium](https://www.millenium.org/guide/428177.html)
 - Liste des quêtes, clés de sauvegarde et faits des fiches (donneur, zone, acte, récompense, prérequis) :
   [HollowSilk](https://hollowsilk.gg/silksong/quests/) ; objectifs écrits pour SilkTrack
-- Liste des améliorations (aiguille, sacoche, kit, fragments, médaillons), lieux et façon de les obtenir :
-  silksong-completionist ; détection vérifiée sur une sauvegarde
+- Liste des améliorations (aiguille, sacoche, kit, fragments, médaillons, compétences de soie), lieux et façon de
+  les obtenir : silksong-completionist ; détection vérifiée sur une sauvegarde
+- Noms français des compétences de soie : [wiki Hollow Knight](https://hollowknight.wiki/w/Skills_and_Abilities_(Silksong)),
+  noms du jeu dans chaque langue (modèle Localisation)
 - Noms français des Reelbugs et des leurres : [guide DailyGamer](https://dailygamer.com.br/fr/article/hollow-knight-silksong-sea-of-sorrow-fishing-linecaster-guide/)
 - Noms anglais des lieux : guides DailyGamer publiés en français et en anglais ([pêche](https://dailygamer.com.br/en/article/hollow-knight-silksong-sea-of-sorrow-fishing-linecaster-guide/), [acte 3](https://dailygamer.com.br/en/article/hollow-knight-silksong-how-to-unlock-act-3/), [clés simples](https://dailygamer.com.br/en/article/hollow-knight-silksong-simple-keys-locations-doors/)), lieux des boss (Les Abysses, Tour Corallienne) ; coins de pêche de [HollowSilk](https://hollowsilk.gg/silksong/reelbugs/), comparés Reelbug par Reelbug ; zones des ennemis sur leurs fiches HollowSilk (Wraith, Drapefly, Drapemite, Giant Drapemite)
 
