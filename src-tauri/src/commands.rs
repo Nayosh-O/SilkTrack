@@ -36,9 +36,11 @@ pub enum Slot {
 
 #[derive(Serialize)]
 pub struct Folder {
-    /// Nom du dossier (identifiant Steam).
+    /// Nom du dossier (identifiant Steam), ou du fichier choisi.
     name: String,
     path: String,
+    /// Un fichier choisi par le joueur : un seul emplacement, sans numéro.
+    file: bool,
     /// `None` pour un emplacement vide.
     slots: Vec<Option<Slot>>,
 }
@@ -54,17 +56,21 @@ pub async fn detect_folders(lang: Lang) -> Vec<Folder> {
         .collect()
 }
 
-/// Dossier choisi par le joueur ; `None` s'il ne contient aucune sauvegarde.
+/// Dossier ou fichier (`.dat`, `.json`) choisi par le joueur ; `None` pour un dossier sans sauvegarde.
+/// Un fichier illisible donne un emplacement en erreur.
 #[tauri::command]
-pub async fn read_folder(path: PathBuf, lang: Lang) -> Option<Folder> {
+pub async fn read_path(path: PathBuf, lang: Lang) -> Option<Folder> {
+    if path.is_file() {
+        return Some(describe_file(&path, lang));
+    }
     let folder = SaveFolder::read(&path);
     (!folder.is_empty()).then(|| describe_folder(&folder, lang))
 }
 
-/// Envoie `save-changed` à l'interface quand une sauvegarde du dossier change.
+/// Envoie `save-changed` à l'interface quand une sauvegarde du dossier, ou le fichier choisi, change.
 /// Remplace la surveillance précédente.
 #[tauri::command]
-pub fn watch_folder(
+pub fn watch_path(
     path: PathBuf,
     app: AppHandle,
     watching: State<'_, Watching>,
@@ -80,7 +86,7 @@ pub fn watch_folder(
 /// Progression de chaque catégorie dans la sauvegarde d'un emplacement.
 #[tauri::command]
 pub async fn read_progress(file: PathBuf, lang: Lang) -> Result<Vec<progress::Category>, String> {
-    let save = decode::decode_file(&file).map_err(|e| e.to_string())?;
+    let save = decode::read_save(&file).map_err(|e| e.to_string())?;
     Ok(progress::categories(&save, lang))
 }
 
@@ -95,6 +101,7 @@ fn describe_folder(folder: &SaveFolder, lang: Lang) -> Folder {
     Folder {
         name: name.to_string_lossy().into_owned(),
         path: folder.path.display().to_string(),
+        file: false,
         slots: folder
             .slots
             .iter()
@@ -103,8 +110,18 @@ fn describe_folder(folder: &SaveFolder, lang: Lang) -> Folder {
     }
 }
 
+fn describe_file(file: &Path, lang: Lang) -> Folder {
+    let name = file.file_name().unwrap_or(file.as_os_str());
+    Folder {
+        name: name.to_string_lossy().into_owned(),
+        path: file.display().to_string(),
+        file: true,
+        slots: vec![Some(describe_slot(file, lang))],
+    }
+}
+
 fn describe_slot(file: &Path, lang: Lang) -> Slot {
-    let save = match decode::decode_file(file) {
+    let save = match decode::read_save(file) {
         Ok(save) => save,
         Err(e) => {
             return Slot::Error {

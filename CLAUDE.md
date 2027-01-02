@@ -49,19 +49,21 @@ src-tauri/src/
   i18n.rs               langues, textes {fr, en}, lieux, pourcentage de traduction
   progress.rs           construit les catégories à partir de data/ et de la sauvegarde
   zones.rs              lieu de la sauvegarde, d'après zones.json
-  save/decode.rs        .dat vers JSON
+  save/decode.rs        .dat vers JSON, ou .json déjà décodé (BOM accepté)
   save/locate.rs        trouve les dossiers et les emplacements
   save/parse.rs         lit les valeurs (profil, drapeaux, nombres, objets des salles, victoires, quêtes)
-  save/watch.rs         surveille le dossier
+  save/watch.rs         surveille le dossier, ou le fichier choisi
 ```
 
-- **Flux :** `.dat` → `decode` → `parse` → `progress` → commande `read_progress` → `dashboard.js`.
-- **Commandes :** `detect_folders`, `read_folder`, `watch_folder`, `read_progress`, `ui_texts`, `languages`,
+- **Flux :** `.dat` ou `.json` → `decode` → `parse` → `progress` → commande `read_progress` → `dashboard.js`.
+- **Commandes :** `detect_folders`, `read_path` (dossier ou fichier), `watch_path`, `read_progress`, `ui_texts`, `languages`,
   `quit`. Toutes celles qui renvoient du texte reçoivent la langue (`lang` : `fr` ou `en`).
 - **Langues :** un texte manquant s'affiche dans l'autre langue avec ` *`. Le pourcentage de chaque langue
   compte les textes distincts traduits et vérifiés (les textes sans lettre ne comptent pas) ; il est caché à
   100 %. Anglais par défaut ; la langue choisie est gardée dans `localStorage`.
 - **Actualisation :** `watch.rs` détecte une sauvegarde, l'événement `save-changed` relance la lecture.
+- **Fichier choisi :** bouton « Choisir un fichier » ou glisser-déposer sur l'écran des emplacements ; un
+  fichier s'affiche seul sur une carte, un dossier déposé comme « Choisir un dossier ».
 - **Ennemis et boss :** détectés par les compteurs de `playerData.EnemyJournalKillData.list`. Les Grandes
   Volucornes et la Volucorne en Furie partagent un compteur, elles utilisent donc un drapeau.
 - **Reelbugs :** obtenu = pêché, même non déposé.
@@ -98,6 +100,7 @@ cargo clippy --all-targets -- -D warnings
 
 - Décodage de la sauvegarde et détection du dossier, avec choix manuel du dossier
 - Écran des 4 emplacements, bouton « Quitter »
+- Choix ou glisser-déposer d'un fichier `.dat` ou `.json`, surveillé comme un dossier
 - Actualisation automatique et par bouton
 - Tableau de bord : pourcentage du jeu, total par catégorie, filtres, recherche
 - Catégories Reelbugs, Boss et Ennemis (découvert / complété, filtres par zone et DLC)
@@ -140,8 +143,7 @@ Aucun bug bloquant connu. Limites actuelles des données :
 
 ## Prochaines étapes
 
-1. Sélection ou glisser-déposer d'un fichier de sauvegarde
-2. Carte interactive des éléments manquants et de leurs prérequis, sur la vraie carte du jeu
-3. Images dans les fiches (reportées, jamais dans le dépôt public)
-4. Fusion de `dev` dans `main` quand l'ensemble fonctionne
-5. Refonte du design à la fin, dans le style du jeu
+1. Carte interactive des éléments manquants et de leurs prérequis, sur la vraie carte du jeu
+2. Images dans les fiches (reportées, jamais dans le dépôt public)
+3. Fusion de `dev` dans `main` quand l'ensemble fonctionne
+4. Refonte du design à la fin, dans le style du jeu

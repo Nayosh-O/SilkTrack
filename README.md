@@ -24,7 +24,7 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
 | Décodage de la sauvegarde `.dat`, en lecture seule | ✅ En place |
 | Détection automatique du dossier de sauvegarde | ✅ En place |
 | Écran de sélection des 4 emplacements, avec choix du dossier | ✅ En place |
-| Sélection ou glisser-déposer manuel d'un fichier | ⏳ Prévu |
+| Sélection ou glisser-déposer d'un fichier (`.dat` ou `.json`), d'un dossier | ✅ En place |
 | Actualisation automatique quand le jeu sauvegarde, ou par bouton | ✅ En place |
 | Progression globale (valeur du jeu) et par catégorie | ⏳ En cours (Reelbugs, boss, ennemis, outils, quêtes, améliorations) |
 | Listes obtenu / manquant, filtres et recherche | ⏳ En cours (Reelbugs, boss, ennemis, outils, quêtes, améliorations) |
@@ -83,10 +83,10 @@ Les règles du projet (branches, commits, code, tests) sont dans [CONVENTIONS.md
         ├── progress.rs      # catégories du tableau de bord
         └── save
             ├── mod.rs
-            ├── decode.rs    # .dat vers JSON
+            ├── decode.rs    # .dat vers JSON, ou .json déjà décodé
             ├── locate.rs    # trouve les dossiers et les emplacements
             ├── parse.rs     # informations de chaque emplacement
-            └── watch.rs     # prévient quand le jeu sauvegarde
+            └── watch.rs     # prévient quand le jeu sauvegarde (dossier ou fichier)
 ```
 
 À venir : les autres listes du jeu dans `data/`, puis `map.js`.

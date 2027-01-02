@@ -48,6 +48,20 @@ pub fn decode_file(path: &Path) -> Result<Value, DecodeError> {
     decode_bytes(&bytes)
 }
 
+/// Lit une sauvegarde `.dat`, ou un `.json` déjà décodé. Le fichier n'est jamais ouvert en écriture.
+pub fn read_save(path: &Path) -> Result<Value, DecodeError> {
+    let is_json = path
+        .extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("json"));
+    if !is_json {
+        return decode_file(path);
+    }
+    let bytes = fs::read(path).map_err(DecodeError::Io)?;
+    // Un fichier enregistré par un éditeur Windows peut commencer par un BOM UTF-8.
+    let json = bytes.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(&bytes);
+    serde_json::from_slice(json).map_err(DecodeError::Json)
+}
+
 /// Décode le contenu d'une sauvegarde déjà chargé en mémoire.
 pub fn decode_bytes(bytes: &[u8]) -> Result<Value, DecodeError> {
     let rest = bytes
@@ -101,4 +115,34 @@ fn decrypt(mut data: Vec<u8>) -> Result<Vec<u8>, DecodeError> {
     }
     data.truncate(data.len() - padding);
     Ok(data)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reads_a_decoded_json_file_with_or_without_bom() {
+        let folder = std::env::temp_dir().join(format!("silktrack-json-{}", std::process::id()));
+        fs::create_dir_all(&folder).unwrap();
+        let plain = folder.join("user1.json");
+        let bom = folder.join("user2.JSON");
+        fs::write(&plain, r#"{"playerData":{"geo":5}}"#).unwrap();
+        fs::write(&bom, b"\xEF\xBB\xBF{\"playerData\":{\"geo\":7}}").unwrap();
+
+        assert_eq!(read_save(&plain).unwrap()["playerData"]["geo"], 5);
+        assert_eq!(read_save(&bom).unwrap()["playerData"]["geo"], 7);
+        fs::remove_dir_all(folder).unwrap();
+    }
+
+    #[test]
+    fn refuses_a_file_that_is_not_a_save() {
+        let folder = std::env::temp_dir().join(format!("silktrack-bad-{}", std::process::id()));
+        fs::create_dir_all(&folder).unwrap();
+        let file = folder.join("notes.dat");
+        fs::write(&file, "bonjour").unwrap();
+
+        assert!(matches!(read_save(&file), Err(DecodeError::Format(_))));
+        fs::remove_dir_all(folder).unwrap();
+    }
 }
